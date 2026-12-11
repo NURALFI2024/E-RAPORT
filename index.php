@@ -71,14 +71,14 @@ $schoolName = db()->query('SELECT school_name FROM school_profile WHERE id = 1')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk · RDM <?= e($schoolName) ?></title>
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/assets/style.css">
     <?php if ($recaptchaEnabled): ?><script src="https://www.google.com/recaptcha/api.js" async defer></script><?php endif; ?>
 </head>
 <body class="login-page">
 <main class="login-shell">
     <section class="login-intro">
         <a class="login-brand" href="index.php" aria-label="RDM <?= e($schoolName) ?>">
-            <img class="login-brand-mark" src="assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+            <img class="login-brand-mark" src="assets/assets/logo-kemenag.png" alt="Logo Kementerian Agama">
             <span><b>RDM</b><small>RAPOR DIGITAL MADRASAH</small></span>
         </a>
         <div class="login-message">

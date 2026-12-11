@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS school_profile (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    school_name VARCHAR(150) NOT NULL,
+    nsm VARCHAR(30) NOT NULL DEFAULT '',
+    npsn VARCHAR(30) NOT NULL DEFAULT '',
+    address VARCHAR(255) NOT NULL DEFAULT '',
+    district VARCHAR(100) NOT NULL DEFAULT '',
+    regency VARCHAR(100) NOT NULL DEFAULT '',
+    province VARCHAR(100) NOT NULL DEFAULT '',
+    headmaster_name VARCHAR(120) NOT NULL DEFAULT '',
+    headmaster_employee_number VARCHAR(30) NOT NULL DEFAULT '',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO school_profile (id, school_name) VALUES (1, 'MTsN Mojosari');

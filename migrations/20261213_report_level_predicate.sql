@@ -1,0 +1,2 @@
+ALTER TABLE report_level_kkm
+    ADD COLUMN IF NOT EXISTS predicate VARCHAR(30) NOT NULL DEFAULT '';

@@ -103,10 +103,10 @@ $schoolName = db()->query('SELECT school_name FROM school_profile WHERE id = 1')
             <form method="post" class="form-stack">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <label>Nama pengguna
-                    <input name="username" autocomplete="username" placeholder="Nama pengguna" required autofocus>
+                    <input name="username" autocomplete="username" required autofocus>
                 </label>
                 <label>Kata sandi
-                    <input type="password" name="password" autocomplete="current-password" placeholder="Kata sandi" required>
+                    <input type="password" name="password" autocomplete="current-password" required>
                 </label>
                 <?php if ($recaptchaEnabled): ?><div class="g-recaptcha" data-sitekey="<?= e($recaptchaSiteKey) ?>"></div><?php endif; ?>
                 <button class="button primary wide" type="submit">Login</button>

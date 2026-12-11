@@ -54,6 +54,16 @@ function app_setting(string $key, string $default = ''): string
     return $value === false ? $default : (string) $value;
 }
 
+function academic_periods(): array
+{
+    $statement = db()->query(
+        'SELECT period_name FROM academic_periods
+         ORDER BY is_active DESC, id DESC'
+    );
+
+    return array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+}
+
 function csrf_token(): string
 {
     if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {

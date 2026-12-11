@@ -391,15 +391,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim((string) ($_POST['full_name'] ?? ''));
             $nis = trim((string) ($_POST['nis'] ?? ''));
             $nisn = trim((string) ($_POST['nisn'] ?? ''));
+            $username = trim((string) ($_POST['username'] ?? ''));
             $gender = (string) ($_POST['gender'] ?? '');
             $birthPlace = trim((string) ($_POST['birth_place'] ?? ''));
             $birthDate = trim((string) ($_POST['birth_date'] ?? ''));
             $newPassword = (string) ($_POST['new_password'] ?? '');
             if ($name === '' || mb_strlen($name) > 120 || $nis === '' || strlen($nis) > 30
-                || strlen($nisn) > 30 || !in_array($gender, ['L', 'P'], true)
+                || strlen($nisn) > 30 || strlen($username) > 40 || !in_array($gender, ['L', 'P'], true)
                 || mb_strlen($birthPlace) > 100 || !teacher_birth_date_is_valid($birthDate)
                 || ($newPassword !== '' && (strlen($newPassword) < 8 || strlen($newPassword) > 72))) {
-                flash('Periksa nama, NIS/NISN, jenis kelamin, tanggal lahir, dan kata sandi baru (8–72 karakter).', 'error');
+                flash('Periksa nama, NIS/NISN, nama pengguna, jenis kelamin, tanggal lahir, dan kata sandi baru (8–72 karakter).', 'error');
                 break;
             }
             $statement = $pdo->prepare(
@@ -409,6 +410,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $student = $statement->fetch();
             if (!$student) {
                 flash('Data siswa tidak ditemukan.', 'error');
+                break;
+            }
+            if ($student['user_id'] && $username === '') {
+                flash('Nama pengguna wajib diisi untuk akun siswa.', 'error');
                 break;
             }
             try {
@@ -435,9 +440,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             if ($student['user_id']) {
                 $statement = $pdo->prepare(
-                    'UPDATE users SET full_name = :name WHERE id = :id AND role = \'siswa\''
+                    'UPDATE users SET username = :username, full_name = :name
+                     WHERE id = :id AND role = \'siswa\''
                 );
-                $statement->execute(['name' => $name, 'id' => $student['user_id']]);
+                $statement->execute([
+                    'username' => $username,
+                    'name' => $name,
+                    'id' => $student['user_id'],
+                ]);
                 if ($newPassword !== '') {
                     $statement = $pdo->prepare(
                         'UPDATE users SET password_hash = :password_hash WHERE id = :id AND role = \'siswa\''
@@ -2193,7 +2203,7 @@ render_header($title, $tab, $user);
         $studentGradeFilter = 'all';
     }
     $studentClassFilter = (int) ($_GET['class_id'] ?? 0);
-    $studentSql = 'SELECT s.id, s.nis, s.nisn, s.full_name, s.gender, s.birth_place, s.birth_date,
+    $studentSql = 'SELECT s.id, s.user_id, s.nis, s.nisn, s.full_name, s.gender, s.birth_place, s.birth_date,
                           s.photo_path, s.class_id, s.status, c.class_name, c.grade_level, u.username, u.is_active
          FROM students s JOIN classes c ON c.id = s.class_id
          LEFT JOIN users u ON u.id = s.user_id
@@ -2216,10 +2226,8 @@ render_header($title, $tab, $user);
         <div><h2>Data Siswa</h2><p>Master Data · <?= count($students) ?> siswa aktif</p></div>
         <div class="class-management-actions">
             <button type="button" class="button primary" data-open-dialog="student-create-dialog">Tambah Siswa</button>
-            <button type="button" class="button outline" disabled title="Sinkronisasi EMIS belum tersedia karena konfigurasi/API resmi belum diberikan.">Sync EMIS</button>
         </div>
     </div>
-    <div class="notice student-emis-notice">Data tersimpan di aplikasi lokal. Sinkronisasi EMIS belum tersedia tanpa akses dan spesifikasi API resmi.</div>
     <section class="panel student-table-panel">
         <div class="student-filters class-no-print">
             <label>Tingkat<select id="student-grade-filter" data-filter-class="student-class-filter">
@@ -2270,8 +2278,14 @@ render_header($title, $tab, $user);
                     <td><span class="badge <?= (int) ($student['is_active'] ?? 0) === 1 ? 'green' : 'amber' ?>"><?= (int) ($student['is_active'] ?? 0) === 1 ? 'Aktif' : 'Akun nonaktif' ?></span></td>
                     <td><div class="student-row-actions">
                         <button type="button" class="student-edit-button" data-open-dialog="student-edit-<?= (int) $student['id'] ?>">Edit</button>
-                        <button type="button" class="student-sync-button" disabled title="Sinkronisasi EMIS belum dikonfigurasi">Sync</button>
                         <a class="student-move-button" href="index.php?tab=student-transfer&amp;class_id=<?= (int) $student['class_id'] ?>&amp;student_id=<?= (int) $student['id'] ?>">Mutasi</a>
+                        <form method="post" onsubmit="return confirm('Hapus data siswa ini? Siswa yang sudah memiliki riwayat akademik tidak dapat dihapus.')">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="action" value="delete_student">
+                            <input type="hidden" name="return_tab" value="students">
+                            <input type="hidden" name="student_id" value="<?= (int) $student['id'] ?>">
+                            <button type="submit" class="student-delete-button">Hapus</button>
+                        </form>
                     </div></td>
                 </tr>
             <?php endforeach; ?>
@@ -2317,6 +2331,7 @@ render_header($title, $tab, $user);
                     <label>Nama lengkap<input name="full_name" maxlength="120" value="<?= e($student['full_name']) ?>" required></label>
                     <label>NIS<input name="nis" maxlength="30" value="<?= e($student['nis']) ?>" required></label>
                     <label>NISN<input name="nisn" maxlength="30" value="<?= e($student['nisn'] ?? '') ?>"></label>
+                    <?php if ($student['user_id'] !== null): ?><label>Nama pengguna<input name="username" maxlength="40" value="<?= e($student['username']) ?>" required></label><?php endif; ?>
                     <label>Jenis kelamin<select name="gender"><option value="L" <?= $student['gender'] === 'L' ? 'selected' : '' ?>>Laki-laki</option><option value="P" <?= $student['gender'] === 'P' ? 'selected' : '' ?>>Perempuan</option></select></label>
                     <label>Tempat lahir<input name="birth_place" maxlength="100" value="<?= e($student['birth_place']) ?>"></label>
                     <label>Tanggal lahir<input type="date" name="birth_date" value="<?= e($student['birth_date'] ?? '') ?>"></label>

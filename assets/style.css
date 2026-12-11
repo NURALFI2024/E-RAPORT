@@ -440,8 +440,6 @@ tr:last-child td{border-bottom:0}
 .student-page-heading p{margin:4px 0 0;color:#8b96a3;font-size:10px}
 .student-page-heading .button{min-height:31px;padding:6px 10px;border-radius:2px;font-size:10px}
 .student-page-heading .button.primary{background:#27ae60}
-.student-page-heading .button.outline{border:0;background:#f0a51b;color:#fff}
-.student-emis-notice{margin:0 0 12px;padding:10px 12px;border-radius:3px;font-size:10px}
 .student-table-panel,.student-history-panel,.student-movement-panel{padding:14px;border-radius:3px}
 .student-table-panel .student-data-table{width:100%;min-width:680px;table-layout:fixed;white-space:normal}
 .student-table-panel .student-data-table th,.student-table-panel .student-data-table td{padding:7px 5px;overflow-wrap:anywhere}
@@ -466,11 +464,11 @@ tr:last-child td{border-bottom:0}
 .student-photo-placeholder:after{position:absolute;bottom:5px;left:8px;width:21px;height:13px;border-radius:12px 12px 5px 5px;background:#fff;content:""}
 .student-password-mask{letter-spacing:1px;color:#3d4652}
 .student-row-actions{display:flex;align-items:center;gap:3px;white-space:nowrap}
-.student-edit-button,.student-sync-button,.student-move-button{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:4px 5px;border:0;border-radius:2px;color:#fff;font-size:8px;white-space:nowrap}
+.student-row-actions form{display:flex;margin:0}
+.student-edit-button,.student-move-button,.student-delete-button{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:4px 5px;border:0;border-radius:2px;color:#fff;font-size:8px;white-space:nowrap}
 .student-edit-button{background:#3325e8;cursor:pointer}
-.student-sync-button{background:#f0a51b}
 .student-move-button{background:#d64b4b}
-.student-sync-button:disabled{opacity:.55;cursor:not-allowed}
+.student-delete-button{background:#b54747;cursor:pointer}
 .student-dialog{width:min(780px,calc(100vw - 32px));max-width:780px}
 .student-dialog .class-dialog-head{align-items:center}
 .student-dialog .form-grid{margin-bottom:0}

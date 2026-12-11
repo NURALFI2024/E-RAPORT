@@ -285,7 +285,7 @@ if ($tab === 'grades') {
     }
 }
 $titleMap = ['dashboard' => 'Dashboard', 'grades' => 'Input nilai', 'homeroom' => 'Wali kelas'];
-render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus);
+render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod);
 ?>
 <?php if ($tab === 'dashboard'): ?>
     <?php

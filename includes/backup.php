@@ -1,126 +1,191 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/subjects.php';
+require_once __DIR__ . '/curriculum.php';
 
-function rdm_backup_table_names(PDO $pdo): array
+function rdm_backup_tables(): array
 {
-    $statement = $pdo->query(
-        "SELECT TABLE_NAME
-         FROM information_schema.TABLES
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
-         ORDER BY TABLE_NAME"
-    );
-
-    return array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
-}
-
-function rdm_backup_quote_identifier(string $identifier): string
-{
-    return '`' . str_replace('`', '``', $identifier) . '`';
-}
-
-function rdm_backup_columns(PDO $pdo, string $table): array
-{
-    $statement = $pdo->query('SHOW COLUMNS FROM ' . rdm_backup_quote_identifier($table));
-    return array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    return [
+        'users',
+        'teacher_profiles',
+        'classes',
+        'class_coordinators',
+        'students',
+        'subjects',
+        'subject_curricula',
+        'class_subjects',
+        'extracurriculars',
+        'extracurricular_coordinators',
+        'activity_assignments',
+        'academic_periods',
+        'teaching_assignments',
+        'class_subject_kkm',
+        'report_level_kkm',
+        'student_movements',
+        'grades',
+        'p5_projects',
+        'p5_assessments',
+        'report_details',
+        'report_cards',
+        'school_profile',
+        'app_settings',
+    ];
 }
 
 function create_rdm_backup(PDO $pdo): array
 {
     $tables = [];
-    foreach (rdm_backup_table_names($pdo) as $table) {
-        $statement = $pdo->query('SELECT * FROM ' . rdm_backup_quote_identifier($table));
-        $tables[$table] = $statement->fetchAll();
+    foreach (rdm_backup_tables() as $table) {
+        $tables[$table] = $pdo->query('SELECT * FROM `' . $table . '`')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     return [
-        'format' => 'rdm-json',
-        'format_version' => 1,
-        'created_at' => gmdate('c'),
-        'database' => (string) $pdo->query('SELECT DATABASE()')->fetchColumn(),
+        'format' => 'rdm-lite-backup',
+        'version' => 1,
+        'created_at' => date(DATE_ATOM),
         'tables' => $tables,
     ];
 }
 
 function restore_rdm_backup(PDO $pdo, array $backup): void
 {
-    if (($backup['format'] ?? null) !== 'rdm-json'
-        || (int) ($backup['format_version'] ?? 0) !== 1
-        || !is_array($backup['tables'] ?? null)) {
-        throw new InvalidArgumentException('Format file backup RDM tidak valid.');
+    $tableOrder = rdm_backup_tables();
+    $legacyColumnDefaults = [
+        'users' => ['employee_number' => null],
+        'students' => [
+            'nisn' => null,
+            'gender' => 'L',
+            'birth_place' => '',
+            'birth_date' => null,
+            'photo_path' => null,
+            'status' => 'active',
+            'graduation_year' => null,
+        ],
+        'report_cards' => ['class_id' => null],
+        'classes' => [
+            'major' => 'UMUM',
+            'class_type' => 'Paket',
+            'curriculum' => 'Kurikulum Merdeka',
+        ],
+        'subjects' => [
+            'curriculum_group' => 'Intrakurikuler',
+            'parent_subject_code' => '',
+            'parent_group' => '',
+            'major' => 'UMUM',
+            'weekly_hours' => 0,
+            'sort_order' => 0,
+        ],
+        'grades' => ['achievement_note' => ''],
+    ];
+    $backupTables = $backup['tables'] ?? null;
+    if (($backup['format'] ?? null) !== 'rdm-lite-backup'
+        || ($backup['version'] ?? null) !== 1
+        || !is_array($backupTables)) {
+        throw new InvalidArgumentException('Format file backup tidak dikenali.');
     }
 
-    $backupTables = $backup['tables'];
-    $currentTables = rdm_backup_table_names($pdo);
-    $backupTableNames = array_keys($backupTables);
-    sort($backupTableNames);
-    $sortedCurrentTables = $currentTables;
-    sort($sortedCurrentTables);
-
-    if ($backupTableNames !== $sortedCurrentTables) {
-        throw new InvalidArgumentException('Struktur tabel pada file backup tidak sesuai dengan database saat ini.');
-    }
-
-    $tableColumns = [];
-    foreach ($currentTables as $table) {
-        if (!is_array($backupTables[$table])) {
-            throw new InvalidArgumentException("Data tabel {$table} pada file backup tidak valid.");
+    $providedTables = array_keys($backupTables);
+    $legacyTables = [];
+    foreach ([
+        'school_profile',
+        'app_settings',
+        'subject_curricula',
+        'class_subjects',
+        'activity_assignments',
+        'class_subject_kkm',
+        'student_movements',
+        'teacher_profiles',
+        'class_coordinators',
+        'extracurricular_coordinators',
+        'report_level_kkm',
+    ] as $optionalTable) {
+        if (!array_key_exists($optionalTable, $backupTables)) {
+            $legacyTables[$optionalTable] = true;
+            $backupTables[$optionalTable] = [];
         }
+    }
+    $expectedTables = $tableOrder;
+    foreach (array_keys($legacyTables) as $legacyTable) {
+        $expectedTables = array_values(array_diff($expectedTables, [$legacyTable]));
+    }
+    sort($providedTables);
+    sort($expectedTables);
+    if ($providedTables !== $expectedTables) {
+        throw new InvalidArgumentException('Isi file backup tidak sesuai dengan struktur aplikasi.');
+    }
 
-        $columns = rdm_backup_columns($pdo, $table);
-        $sortedColumns = $columns;
-        sort($sortedColumns);
-        $tableColumns[$table] = $columns;
-
-        foreach ($backupTables[$table] as $row) {
+    $columnsByTable = [];
+    foreach ($tableOrder as $table) {
+        if (!is_array($backupTables[$table])) {
+            throw new InvalidArgumentException('Data tabel ' . $table . ' pada backup tidak valid.');
+        }
+        $columns = $pdo->query('SHOW COLUMNS FROM `' . $table . '`')->fetchAll(PDO::FETCH_COLUMN);
+        $expectedColumns = $columns;
+        sort($expectedColumns);
+        foreach ($backupTables[$table] as $rowIndex => $row) {
             if (!is_array($row)) {
-                throw new InvalidArgumentException("Baris data tabel {$table} pada file backup tidak valid.");
+                throw new InvalidArgumentException('Baris data pada tabel ' . $table . ' tidak valid.');
             }
-
             $rowColumns = array_keys($row);
             sort($rowColumns);
-            if ($rowColumns !== $sortedColumns) {
-                throw new InvalidArgumentException("Kolom tabel {$table} pada file backup tidak sesuai.");
+            $unexpectedColumns = array_diff($rowColumns, $expectedColumns);
+            $missingColumns = array_diff($columns, $rowColumns);
+            $unsupportedMissingColumns = array_diff(
+                $missingColumns,
+                array_keys($legacyColumnDefaults[$table] ?? [])
+            );
+            if ($unexpectedColumns !== [] || $unsupportedMissingColumns !== []) {
+                throw new InvalidArgumentException('Kolom pada tabel ' . $table . ' tidak cocok dengan database.');
             }
-
+            foreach ($missingColumns as $column) {
+                $row[$column] = $table === 'subjects' && $column === 'parent_group'
+                    ? subject_parent_group((string) ($row['subject_name'] ?? ''))
+                    : $legacyColumnDefaults[$table][$column];
+            }
             foreach ($row as $value) {
                 if ($value !== null && !is_scalar($value)) {
-                    throw new InvalidArgumentException("Nilai tabel {$table} pada file backup tidak valid.");
+                    throw new InvalidArgumentException('Nilai data pada tabel ' . $table . ' tidak valid.');
                 }
             }
+            $backupTables[$table][$rowIndex] = $row;
         }
+        $columnsByTable[$table] = $columns;
     }
 
-    $pdo->beginTransaction();
     try {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach ($currentTables as $table) {
-            $pdo->exec('DELETE FROM ' . rdm_backup_quote_identifier($table));
+        $pdo->beginTransaction();
+        foreach (array_reverse($tableOrder) as $table) {
+            $pdo->exec('DELETE FROM `' . $table . '`');
         }
-
-        foreach ($currentTables as $table) {
-            $columns = $tableColumns[$table];
-            $columnList = implode(', ', array_map('rdm_backup_quote_identifier', $columns));
-            $placeholders = implode(', ', array_fill(0, count($columns), '?'));
-            $statement = $pdo->prepare(
-                'INSERT INTO ' . rdm_backup_quote_identifier($table)
-                . ' (' . $columnList . ') VALUES (' . $placeholders . ')'
-            );
-
+        foreach ($tableOrder as $table) {
+            $columns = $columnsByTable[$table];
+            if ($backupTables[$table] === []) {
+                continue;
+            }
+            $quotedColumns = '`' . implode('`,`', $columns) . '`';
+            $placeholders = implode(',', array_fill(0, count($columns), '?'));
+            $insert = $pdo->prepare('INSERT INTO `' . $table . '` (' . $quotedColumns . ') VALUES (' . $placeholders . ')');
             foreach ($backupTables[$table] as $row) {
-                $statement->execute(array_map(
-                    static fn(string $column): mixed => $row[$column],
-                    $columns
-                ));
+                $values = array_map(static fn(string $column): mixed => $row[$column], $columns);
+                $insert->execute($values);
             }
         }
-
+        if (isset($legacyTables['subject_curricula'])) {
+            $pdo->exec(
+                'INSERT IGNORE INTO subject_curricula (subject_id, curriculum)
+                 SELECT id, \'Kurikulum Merdeka\' FROM subjects
+                 UNION ALL
+                 SELECT id, \'Kurikulum 2013\' FROM subjects'
+            );
+        }
+        if (isset($legacyTables['class_subjects'])) {
+            sync_all_class_subjects($pdo);
+        }
         $pdo->commit();
-    } catch (Throwable $exception) {
+    } catch (PDOException $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         throw $exception;
-    } finally {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
     }
 }

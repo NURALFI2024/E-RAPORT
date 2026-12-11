@@ -439,6 +439,7 @@ $classes = $pdo->query('SELECT id, class_name, grade_level FROM classes ORDER BY
 $teachers = $pdo->query('SELECT id, full_name, employee_number FROM users WHERE role IN (\'guru\', \'wali\') AND is_active = 1 ORDER BY full_name')->fetchAll();
 $subjects = $pdo->query('SELECT id, subject_code, subject_name, curriculum_group FROM subjects ORDER BY subject_name')->fetchAll();
 $activities = $pdo->query('SELECT id, activity_code, activity_name FROM extracurriculars ORDER BY activity_name')->fetchAll();
+$schoolProfile = $pdo->query('SELECT * FROM school_profile WHERE id = 1')->fetch() ?: [];
 $titleMap = [
     'dashboard' => 'Dashboard',
     'profile' => 'Profil Madrasah',
@@ -451,7 +452,7 @@ $titleMap = [
     'backup' => 'Backup Restore',
 ];
 $title = $titleMap[$tab];
-render_header($title, $tab, $user);
+render_header($title, $tab, $user, [], $activePeriod);
 ?>
 <?php if ($tab === 'dashboard'): ?>
     <?php
@@ -504,13 +505,40 @@ render_header($title, $tab, $user);
     </section>
 <?php elseif ($tab === 'profile'): ?>
     <div class="page-heading"><div><h2>Profil Madrasah</h2><p>Informasi dasar madrasah yang digunakan pada aplikasi RDM.</p></div></div>
-    <div class="grid-2">
-        <section class="panel"><div class="institution-mark">MTs</div><h2>MTsN Mojosari</h2><p class="muted">Madrasah Tsanawiyah Negeri · Rapor Digital Madrasah</p></section>
-        <section class="panel"><div class="panel-head"><div><h3>Informasi akademik</h3><p>Data dari pengaturan aplikasi saat ini</p></div></div>
-            <div class="teacher-detail"><span>Periode aktif</span><strong><?= e($activePeriod ?: 'Belum diatur') ?></strong></div>
-            <div class="teacher-detail"><span>Jenjang</span><strong>Kelas VII, VIII, dan IX</strong></div>
-            <div class="teacher-detail"><span>Jumlah rombongan belajar</span><strong><?= count($classes) ?></strong></div>
-        </section>
+    <div class="institution-profile-grid">
+        <aside class="institution-profile-side">
+            <section class="institution-card">
+                <div class="institution-logo"><img src="../assets/assets/logo-kemenag.png" alt="Logo Kementerian Agama"></div>
+                <h2><?= e($schoolProfile['school_name'] ?? 'MTsN Mojosari') ?></h2>
+                <p>Operator · Profil Madrasah</p>
+            </section>
+            <section class="password-panel">
+                <div class="panel-head"><div><h3>Informasi akademik</h3></div></div>
+                <div class="teacher-detail"><span>Periode aktif</span><strong><?= e($activePeriod ?: 'Belum diatur') ?></strong></div>
+                <div class="teacher-detail"><span>Jenjang</span><strong>Kelas VII, VIII, dan IX</strong></div>
+                <div class="teacher-detail"><span>Jumlah kelas</span><strong><?= count($classes) ?></strong></div>
+            </section>
+        </aside>
+        <div class="institution-profile-main">
+            <div class="profile-warning"><b>Informasi perubahan data</b><p>Data profil madrasah ini digunakan pada aplikasi dan rapor. Untuk mengubahnya, hubungi administrator madrasah.</p></div>
+            <section class="institution-form">
+                <div class="profile-section-divider"><h3>Identitas madrasah</h3><p>Informasi dasar lembaga yang tersimpan di aplikasi.</p></div>
+                <?php foreach ([
+                    'Nama' => $schoolProfile['school_name'] ?? 'MTsN Mojosari',
+                    'NSM' => $schoolProfile['nsm'] ?? '',
+                    'NPSN' => $schoolProfile['npsn'] ?? '',
+                    'Alamat' => $schoolProfile['address'] ?? '',
+                    'Kecamatan' => $schoolProfile['district'] ?? '',
+                    'Kabupaten/Kota' => $schoolProfile['regency'] ?? '',
+                    'Provinsi' => $schoolProfile['province'] ?? '',
+                ] as $label => $value): ?>
+                    <div class="teacher-detail"><span><?= e($label) ?></span><strong><?= e($value ?: 'Belum diisi') ?></strong></div>
+                <?php endforeach; ?>
+                <div class="profile-section-divider"><h3>Pimpinan</h3><p>Data kepala madrasah.</p></div>
+                <div class="teacher-detail"><span>Nama kepala madrasah</span><strong><?= e($schoolProfile['headmaster_name'] ?? 'Belum diisi') ?></strong></div>
+                <div class="teacher-detail"><span>NIP</span><strong><?= e($schoolProfile['headmaster_employee_number'] ?? 'Belum diisi') ?></strong></div>
+            </section>
+        </div>
     </div>
 <?php elseif ($tab === 'accounts'): ?>
     <?php $accountRows = $pdo->query('SELECT username,full_name,role,employee_number,is_active,created_at FROM users ORDER BY FIELD(role,\'operator\',\'guru\',\'wali\',\'siswa\'),full_name')->fetchAll(); ?>

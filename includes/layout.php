@@ -19,11 +19,21 @@ function rdm_school_name(): string
     return db()->query('SELECT school_name FROM school_profile WHERE id = 1')->fetchColumn() ?: 'MTsN Mojosari';
 }
 
-function render_header(string $title, string $activeMenu, array $user, array $teacherMenus = []): void
+function render_header(
+    string $title,
+    string $activeMenu,
+    array $user,
+    array $teacherMenus = [],
+    string $activePeriod = ''
+): void
 {
     $role = (string) $user['role'];
     $schoolName = rdm_school_name();
     $initial = mb_strtoupper(mb_substr((string) $user['full_name'], 0, 1));
+    $periodLabel = $activePeriod;
+    if (preg_match('/^(\d{4}\/\d{4})\s*-\s*(Ganjil|Genap)$/i', $activePeriod, $periodParts)) {
+        $periodLabel = 'SEMESTER ' . mb_strtoupper($periodParts[2]) . ' ' . $periodParts[1];
+    }
     ?>
 <!doctype html>
 <html lang="id">
@@ -40,6 +50,7 @@ function render_header(string $title, string $activeMenu, array $user, array $te
             <img class="brand-mark" src="../assets/assets/logo-kemenag.png" alt="Logo Kementerian Agama">
             <span><b>RDM Lite</b><small>Rapor Digital Madrasah</small></span>
         </a>
+        <?php if ($periodLabel !== ''): ?><div class="side-period"><?= e($periodLabel) ?></div><?php endif; ?>
     </div>
     <nav class="side-nav" aria-label="Navigasi utama">
         <?php if ($role === 'operator'): ?>
@@ -59,18 +70,12 @@ function render_header(string $title, string $activeMenu, array $user, array $te
             <a class="<?= $activeMenu === 'grades' ? 'active' : '' ?>" href="index.php?tab=grades"><span class="nav-icon">▤</span>Input nilai</a>
             <?php foreach ($teacherMenus as $menu): ?>
                 <?php
-                $menuUrl = (string) ($menu['url'] ?? '');
-                $menuLabel = (string) ($menu['label'] ?? '');
-                $menuIcon = (string) ($menu['icon'] ?? '•');
-                $menuId = (string) ($menu['id'] ?? '');
+                [$menuId, $menuLabel, $menuUrl, $menuIcon] = array_pad(array_values($menu), 4, '');
                 ?>
                 <?php if ($menuUrl !== '' && $menuLabel !== ''): ?>
-                    <a class="<?= $activeMenu === $menuId ? 'active' : '' ?>" href="<?= e($menuUrl) ?>"><span class="nav-icon"><?= e($menuIcon) ?></span><?= e($menuLabel) ?></a>
+                    <a class="<?= $activeMenu === $menuId ? 'active' : '' ?>" href="<?= e($menuUrl) ?>"><span class="nav-icon"><?= e($menuIcon ?: '•') ?></span><?= e($menuLabel) ?></a>
                 <?php endif; ?>
             <?php endforeach; ?>
-            <?php if ($role === 'wali'): ?>
-                <a class="<?= $activeMenu === 'homeroom' ? 'active' : '' ?>" href="index.php?tab=homeroom"><span class="nav-icon">♙</span>Wali kelas</a>
-            <?php endif; ?>
         <?php else: ?>
             <div class="side-label">MENU SISWA</div>
             <a class="active" href="index.php"><span class="nav-icon">▤</span>Rapor saya</a>
@@ -84,17 +89,19 @@ function render_header(string $title, string $activeMenu, array $user, array $te
 </aside>
 <main class="main-content">
     <header class="topbar">
-        <div class="topbar-brand">
+        <div class="topbar-left">
+            <button type="button" class="menu-toggle" aria-label="Buka atau tutup menu" aria-expanded="true">☰</button>
+            <div class="topbar-brand">
             <span class="topbar-brand-mark">RDM</span>
             <span>RAPOR DIGITAL MADRASAH</span>
+            </div>
         </div>
         <div class="topbar-right">
-            <button type="button" class="menu-toggle" aria-label="Buka atau tutup menu">☰</button>
             <span class="topbar-user"><?= e($user['full_name']) ?></span>
-            <img class="topbar-avatar" src="../assets/assets/logo-kemenag.png" alt="">
+            <span class="topbar-avatar" aria-hidden="true"><?= e($initial) ?></span>
         </div>
     </header>
-    <div class="app-breadcrumb"><b><?= e($title) ?></b><span>/</span>RDM Lite</div>
+    <div class="app-breadcrumb">Home <span>/</span><?= e(ucfirst($role)) ?><span>/</span><b><?= e($title) ?></b></div>
     <div class="page-body">
 <?php
 }
@@ -106,8 +113,11 @@ function render_footer(): void
     <footer class="footer">RDM Lite <span>·</span> Raport Digital Madrasah</footer>
 </main>
 <script>
-document.querySelector('.menu-toggle')?.addEventListener('click', function () {
-    document.querySelector('.dashboard-shell')?.classList.toggle('sidebar-collapsed');
+const menuToggle = document.querySelector('.menu-toggle');
+const dashboardShell = document.querySelector('.dashboard-shell');
+menuToggle?.addEventListener('click', function () {
+    const collapsed = dashboardShell?.classList.toggle('sidebar-collapsed') ?? false;
+    menuToggle.setAttribute('aria-expanded', String(!collapsed));
 });
 </script>
 </body>

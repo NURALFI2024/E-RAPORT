@@ -509,3 +509,22 @@ tr:last-child td{border-bottom:0}
 @media(max-width:900px){.student-movement-grid,.student-history-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.student-page-heading{align-items:flex-start;flex-direction:column}.student-page-heading .class-management-actions{width:100%}.student-filters{grid-template-columns:1fr 1fr}.student-filters .button{grid-column:span 2}.student-table-tools{align-items:flex-start;flex-direction:column}.student-table-tools .class-table-actions{flex-wrap:wrap}.student-table-tools .class-search{align-self:flex-end}.student-table-panel .class-table-footer,.student-history-panel .class-table-footer,.student-movement-panel .class-table-footer{align-items:flex-start;flex-direction:column}.student-table-panel .class-pagination,.student-history-panel .class-pagination,.student-movement-panel .class-pagination{align-self:flex-end}.student-movement-filters{grid-template-columns:1fr 1fr}.student-movement-filters .button{grid-column:span 2}.student-edit-layout{grid-template-columns:1fr}.student-edit-photo{display:grid;grid-template-columns:94px 1fr;align-items:center}.student-history-search{align-items:stretch}.student-history-search input{flex:1;min-width:0}}
 @media print{.student-table-panel,.student-history-panel,.student-movement-panel{border:0;padding:0}.student-table-panel .class-no-print,.student-history-panel .class-no-print,.student-movement-panel .class-no-print,.student-page-heading .button,.student-movement-filters,.student-destination-select,.student-movement-form>.form-actions{display:none!important}.student-table-panel .table-wrap,.student-history-panel .table-wrap,.student-movement-panel .table-wrap{overflow:visible}.student-table-panel .student-data-table,.student-history-panel .student-compact-table,.student-movement-panel .student-compact-table{min-width:0}.student-table-panel .student-data-table th,.student-table-panel .student-data-table td,.student-history-panel .student-compact-table th,.student-history-panel .student-compact-table td,.student-movement-panel .student-compact-table th,.student-movement-panel .student-compact-table td{padding:4px;font-size:7px}.student-table-panel .student-data-table th:last-child,.student-table-panel .student-data-table td:last-child{display:none}.student-row-actions{display:none}}
+.login-intro:before{background:linear-gradient(90deg,rgba(244,248,244,.82) 0%,rgba(244,248,244,.62) 45%,rgba(244,248,244,.2) 100%)}
+.login-card{border-color:#e4e9e7;border-radius:10px;box-shadow:0 16px 42px rgba(26,53,43,.09)}
+.login-card label{gap:6px;font-size:11px;line-height:1.4}
+.login-card input{border-radius:6px}
+.login-card .button.wide{width:100%;border-radius:6px}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-brand{font-size:12px;letter-spacing:.3px}
+.topbar-brand-mark{min-width:38px;text-align:center}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-avatar{display:grid;place-items:center;flex:none;border:2px solid rgba(255,255,255,.75);background:#258dcc;color:#fff;font-size:11px;font-weight:700}
+.app-breadcrumb{gap:5px}
+.app-breadcrumb b{color:#344a65}
+.institution-profile-grid{align-items:start}
+.institution-profile-main .institution-form{padding:14px 18px}
+.institution-profile-main .teacher-detail{padding:12px 0}
+.institution-profile-side .teacher-detail{grid-template-columns:95px minmax(0,1fr);padding:10px 0}
+.institution-profile-side .teacher-detail strong,.institution-profile-main .teacher-detail strong{overflow-wrap:anywhere}
+.profile-warning{border-color:#dfa011}
+@media(max-width:760px){.topbar-left{gap:7px}.topbar-brand{font-size:10px;gap:7px}.topbar-brand-mark{min-width:32px;padding:4px 6px}.topbar-user{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.login-intro:before{background:linear-gradient(180deg,rgba(244,248,244,.82) 0%,rgba(244,248,244,.62) 48%,rgba(244,248,244,.2) 100%)}}

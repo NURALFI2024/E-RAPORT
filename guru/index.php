@@ -4,6 +4,7 @@ require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../includes/layout.php';
 $user = require_role('guru', 'wali');
 $pdo = db();
+$assessmentSystem = app_setting('assessment_system', 'Kurikulum Merdeka');
 $tab = (string) ($_GET['tab'] ?? 'dashboard');
 if (!in_array($tab, ['dashboard', 'grades', 'homeroom'], true)) {
     $tab = 'dashboard';
@@ -214,8 +215,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $statement = $pdo->prepare(
             'SELECT s.id,
-                (SELECT COUNT(*) FROM teaching_assignments a WHERE a.class_id = s.class_id) AS expected,
+                (SELECT COUNT(*) FROM class_subjects cs WHERE cs.class_id = s.class_id) AS expected,
                 (SELECT COUNT(*) FROM teaching_assignments a
+                 JOIN class_subjects cs ON cs.class_id = a.class_id AND cs.subject_id = a.subject_id
                  JOIN grades g ON g.assignment_id=a.id AND g.student_id=s.id
                  WHERE a.class_id=s.class_id AND g.academic_period=:period AND g.status IN (\'submitted\', \'validated\')
                    AND g.task_score IS NOT NULL AND g.midterm_score IS NOT NULL
@@ -259,16 +261,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$teacherMenus = [];
+$teacherMenus = [
+    ['dashboard', 'Ringkasan', 'index.php'],
+];
 if ($homerooms !== []) {
-    $teacherMenus[] = ['homeroom', 'Wali kelas', 'index.php?tab=homeroom', '♙'];
+    $teacherMenus[] = ['homeroom', 'Wali kelas', 'index.php?tab=homeroom'];
 }
 foreach ($assignments as $assignment) {
     $teacherMenus[] = [
         'assignment_' . $assignment['id'],
         $assignment['subject_name'] . ' · ' . $assignment['class_name'],
         'index.php?tab=grades&assignment_id=' . (int) $assignment['id'],
-        '▤',
     ];
 }
 $activeMenu = $tab;
@@ -327,9 +330,9 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus);
             <?php if ($homerooms !== []): ?><div class="teacher-detail"><span>Wali kelas</span><strong><?= e(implode(', ', array_column($homerooms, 'class_name'))) ?></strong></div><?php endif; ?>
         </section>
     </div>
-    <div class="notice curriculum-notice"><b>Kurikulum Merdeka</b> · Seluruh penugasan menggunakan Kurikulum Merdeka, dengan asesmen formatif, sumatif, dan deskripsi capaian pembelajaran.</div>
-    <section class="panel"><div class="panel-head"><div><h3>Kelas Anda</h3><p>Status nilai Kurikulum Merdeka · <?= e($activePeriod ?: 'Periode belum diatur') ?></p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>KELAS</th><th>MATA PELAJARAN</th><th>STATUS NILAI KURMER</th><th>AKSI</th></tr></thead><tbody>
+    <div class="notice curriculum-notice"><b>Sistem penilaian: <?= e($assessmentSystem) ?></b> · Nilai dan deskripsi capaian tersimpan sesuai periode akademik aktif.</div>
+    <section class="panel"><div class="panel-head"><div><h3>Kelas Anda</h3><p>Status nilai · <?= e($activePeriod ?: 'Periode belum diatur') ?></p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>KELAS</th><th>MATA PELAJARAN</th><th>STATUS NILAI</th><th>AKSI</th></tr></thead><tbody>
         <?php foreach ($assignments as $assignment):
             $statusRow = $assignmentStatuses[(int) $assignment['id']] ?? null;
             $studentCount = (int) ($statusRow['student_count'] ?? 0);

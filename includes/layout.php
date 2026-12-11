@@ -1,126 +1,219 @@
 <?php
 declare(strict_types=1);
 
-function require_role(string ...$roles): array
+function render_header(string $title, string $active, array $user, ?array $menuOverride = null): void
 {
-    $user = current_user();
-    if ($user === null) {
-        redirect('../index.php');
-    }
-    if (!in_array((string) $user['role'], $roles, true)) {
-        http_response_code(403);
-        exit('Anda tidak memiliki akses ke halaman ini.');
-    }
-    return $user;
-}
-
-function rdm_school_name(): string
-{
-    return db()->query('SELECT school_name FROM school_profile WHERE id = 1')->fetchColumn() ?: 'MTsN Mojosari';
-}
-
-function render_header(
-    string $title,
-    string $activeMenu,
-    array $user,
-    array $teacherMenus = [],
-    string $activePeriod = ''
-): void
-{
-    $role = (string) $user['role'];
-    $schoolName = rdm_school_name();
-    $initial = mb_strtoupper(mb_substr((string) $user['full_name'], 0, 1));
-    $periodLabel = $activePeriod;
-    if (preg_match('/^(\d{4}\/\d{4})\s*-\s*(Ganjil|Genap)$/i', $activePeriod, $periodParts)) {
-        $periodLabel = 'SEMESTER ' . mb_strtoupper($periodParts[2]) . ' ' . $periodParts[1];
+    $periods = academic_periods();
+    $currentPeriod = $periods[0] ?? '';
+    $periodParts = explode(' - ', $currentPeriod, 2);
+    $schoolYear = $periodParts[0] !== '' ? $periodParts[0] : '2026/2027';
+    $semester = $periodParts[1] ?? '';
+    $periodLabel = $semester !== ''
+        ? 'SEMESTER ' . mb_strtoupper($semester) . ' · ' . $schoolYear
+        : 'PERIODE BELUM DIATUR';
+    $schoolName = db()->query('SELECT school_name FROM school_profile WHERE id = 1')->fetchColumn()
+        ?: 'MTsN Mojosari';
+    $assessmentSystem = app_setting('assessment_system', 'Kurikulum Merdeka');
+    $dashboardLayout = in_array($user['role'], ['operator', 'guru', 'wali'], true);
+    $menus = $menuOverride ?? match ($user['role']) {
+        'operator' => [
+            ['dashboard', 'Dashboard', 'index.php', '▦', null],
+            ['profile', 'Profil Madrasah', 'index.php?tab=profile', '⚙', null],
+            ['lembaga', 'Lembaga', '#', '▤', 'PENGATURAN', [
+                ['lembaga-settings', 'Pengaturan', 'index.php?tab=lembaga-settings'],
+                ['subjects', 'Mata Pelajaran', 'index.php?tab=subjects'],
+                ['classes', 'Kelas', 'index.php?tab=classes'],
+            ]],
+            ['guru', 'Guru', '#', '♟', 'PENGATURAN', [
+                ['staff', 'Data Guru', 'index.php?tab=staff'],
+                ['teaching', 'Mengajar', 'index.php?tab=teaching'],
+            ]],
+            ['siswa', 'Siswa', '#', '♙', 'PENGATURAN', [
+                ['students', 'Data Siswa', 'index.php?tab=students'],
+                ['student-promotion', 'Naik Kelas', 'index.php?tab=student-promotion'],
+                ['student-transfer', 'Pindah Kelas', 'index.php?tab=student-transfer'],
+                ['student-history', 'Riwayat Siswa', 'index.php?tab=student-history'],
+                ['student-alumni', 'Data Alumni', 'index.php?tab=student-alumni'],
+            ]],
+            ['activities', 'Kokurikuler', '#', '✿', 'PENGATURAN', [
+                ['activities', 'Koordinator', 'index.php?tab=activities'],
+            ]],
+            ['rapor', 'Rapor', '#', '▤', 'PENGATURAN', [
+                ['report-extracurricular', 'Ekstrakurikuler', 'index.php?tab=report-extracurricular'],
+                ['report-kkm', 'Nilai KKM', 'index.php?tab=report-kkm'],
+                ['report-settings', 'Pengaturan Cetak', 'index.php?tab=report-settings'],
+                ['report-status', 'Status Nilai', 'index.php?tab=report-status'],
+                ['report-print', 'Cetak Rapor', 'index.php?tab=report-print'],
+                ['report-average', 'Rata-rata Rapor', 'index.php?tab=report-average'],
+                ['report-send', 'Kirim Nilai', 'index.php?tab=report-send'],
+            ]],
+            ['accounts', 'Admin Aplikasi', 'index.php?tab=accounts', '⚙', 'ADMINISTRASI'],
+            ['backup', 'Backup Restore', 'index.php?tab=backup', '⇧', 'ADMINISTRASI'],
+            ['logout', 'Logout', '../logout.php', '↪', 'AKUN'],
+        ],
+        'guru', 'wali' => [
+            ['dashboard', 'Ringkasan', 'index.php'],
+            ['grades', 'Input nilai', 'index.php?tab=grades'],
+            ['homeroom', 'Wali kelas', 'index.php?tab=homeroom'],
+        ],
+        default => [
+            ['dashboard', 'Rapor saya', 'index.php'],
+        ],
+    };
+    if ($dashboardLayout && $user['role'] !== 'operator') {
+        foreach ($menus as &$menu) {
+            $menu = array_pad($menu, 6, null);
+            $menu[3] = $menu[3] ?? match ($menu[0]) {
+                'dashboard' => '▦',
+                'homeroom' => '⚑',
+                default => '▤',
+            };
+            $menu[4] = $menu[4] ?? null;
+        }
+        unset($menu);
+        $menus[] = ['logout', 'Logout', '../logout.php', '↪', 'AKUN'];
     }
     ?>
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> · RDM <?= e($schoolName) ?></title>
-    <link rel="stylesheet" href="../assets/assets/style.css">
-</head>
-<body class="app-page dashboard-shell">
-<aside class="sidebar">
-    <div class="sidebar-brand">
-        <a class="brand" href="../index.php" aria-label="RDM <?= e($schoolName) ?>">
-            <img class="brand-mark" src="../assets/assets/logo-kemenag.png" alt="Logo Kementerian Agama">
-            <span><b>RDM Lite</b><small>Rapor Digital Madrasah</small></span>
-        </a>
-        <?php if ($periodLabel !== ''): ?><div class="side-period"><?= e($periodLabel) ?></div><?php endif; ?>
-    </div>
-    <nav class="side-nav" aria-label="Navigasi utama">
-        <?php if ($role === 'operator'): ?>
-            <div class="side-label">MENU UTAMA</div>
-            <a class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>" href="index.php?tab=dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
-            <a class="<?= $activeMenu === 'profile' ? 'active' : '' ?>" href="index.php?tab=profile"><span class="nav-icon">▣</span>Profil Madrasah</a>
-            <a class="<?= $activeMenu === 'students' ? 'active' : '' ?>" href="index.php?tab=students"><span class="nav-icon">♙</span>Siswa</a>
-            <a class="<?= $activeMenu === 'staff' ? 'active' : '' ?>" href="index.php?tab=staff"><span class="nav-icon">♟</span>Guru</a>
-            <a class="<?= $activeMenu === 'classes' ? 'active' : '' ?>" href="index.php?tab=classes"><span class="nav-icon">▦</span>Lembaga</a>
-            <a class="<?= $activeMenu === 'activities' ? 'active' : '' ?>" href="index.php?tab=activities"><span class="nav-icon">◉</span>Kokurikuler</a>
-            <a class="<?= $activeMenu === 'reports' ? 'active' : '' ?>" href="index.php?tab=reports"><span class="nav-icon">▤</span>Rapor</a>
-            <a class="<?= $activeMenu === 'accounts' ? 'active' : '' ?>" href="index.php?tab=accounts"><span class="nav-icon">⚿</span>Admin Aplikasi</a>
-            <a class="<?= $activeMenu === 'backup' ? 'active' : '' ?>" href="index.php?tab=backup"><span class="nav-icon">⤓</span>Backup Restore</a>
-        <?php elseif ($role === 'guru' || $role === 'wali'): ?>
-            <div class="side-label">MENU GURU</div>
-            <a class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>" href="index.php?tab=dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
-            <a class="<?= $activeMenu === 'grades' ? 'active' : '' ?>" href="index.php?tab=grades"><span class="nav-icon">▤</span>Input nilai</a>
-            <?php foreach ($teacherMenus as $menu): ?>
-                <?php
-                [$menuId, $menuLabel, $menuUrl, $menuIcon] = array_pad(array_values($menu), 4, '');
-                ?>
-                <?php if ($menuUrl !== '' && $menuLabel !== ''): ?>
-                    <a class="<?= $activeMenu === $menuId ? 'active' : '' ?>" href="<?= e($menuUrl) ?>"><span class="nav-icon"><?= e($menuIcon ?: '•') ?></span><?= e($menuLabel) ?></a>
+    <!doctype html>
+    <html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title><?= e($title) ?> · RDM Lite</title>
+        <link rel="stylesheet" href="../assets/style.css">
+    </head>
+    <body class="app-page<?= $dashboardLayout ? ' dashboard-shell' : ' student-shell' ?>">
+    <aside class="sidebar" id="app-sidebar">
+        <?php if ($dashboardLayout): ?>
+            <div class="sidebar-brand">
+                <a class="brand" href="<?= e($menus[0][2]) ?>">
+                    <img class="brand-mark small" src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+                    <span><b>RDM</b><small><?= e($schoolName) ?></small></span>
+                </a>
+                <?php if ($user['role'] === 'operator' && $periods !== []): ?>
+                    <details class="side-period-picker">
+                        <summary class="side-period"><?= e($periodLabel) ?></summary>
+                        <div class="side-period-menu">
+                            <?php foreach ($periods as $periodOption):
+                                $optionParts = explode(' - ', $periodOption, 2);
+                                $optionLabel = isset($optionParts[1])
+                                    ? 'SEMESTER ' . mb_strtoupper($optionParts[1]) . ' · ' . $optionParts[0]
+                                    : $periodOption;
+                            ?>
+                                <form method="post">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="set_active_period">
+                                    <input type="hidden" name="return_tab" value="<?= e($active) ?>">
+                                    <input type="hidden" name="period" value="<?= e($periodOption) ?>">
+                                    <button class="side-period-option<?= $periodOption === $currentPeriod ? ' active' : '' ?>" type="submit">
+                                        <?= e($optionLabel) ?>
+                                    </button>
+                                </form>
+                            <?php endforeach; ?>
+                        </div>
+                    </details>
+                <?php else: ?>
+                    <div class="side-period"><?= e($periodLabel) ?></div>
                 <?php endif; ?>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <div class="side-label">MENU SISWA</div>
-            <a class="active" href="index.php"><span class="nav-icon">▤</span>Rapor saya</a>
-        <?php endif; ?>
-    </nav>
-    <div class="sidebar-bottom">
-        <div class="avatar"><?= e($initial) ?></div>
-        <div class="user-meta"><b><?= e($user['full_name']) ?></b><small><?= e(ucfirst($role)) ?></small></div>
-        <a class="logout-link" href="../logout.php" title="Keluar" aria-label="Keluar">↪</a>
-    </div>
-</aside>
-<main class="main-content">
-    <header class="topbar">
-        <div class="topbar-left">
-            <button type="button" class="menu-toggle" aria-label="Buka atau tutup menu" aria-expanded="true">☰</button>
-            <div class="topbar-brand">
-            <span class="topbar-brand-mark">RDM</span>
-            <span>RAPOR DIGITAL MADRASAH</span>
             </div>
-        </div>
-        <div class="topbar-right">
-            <span class="topbar-user"><?= e($user['full_name']) ?></span>
-            <span class="topbar-avatar" aria-hidden="true"><?= e($initial) ?></span>
-        </div>
-    </header>
-    <div class="app-breadcrumb">Home <span>/</span><?= e(ucfirst($role)) ?><span>/</span><b><?= e($title) ?></b></div>
-    <div class="page-body">
-<?php
+        <?php else: ?>
+            <a class="brand" href="<?= e($menus[0][2]) ?>">
+                <span class="brand-mark small">R</span>
+                <span><b>RDM Lite</b><small>MTs · <?= e($assessmentSystem) ?></small></span>
+            </a>
+        <?php endif; ?>
+        <?php if (!$dashboardLayout): ?><div class="side-label">MENU UTAMA</div><?php endif; ?>
+        <nav class="side-nav">
+            <?php if ($dashboardLayout): ?>
+                <?php $currentGroup = null; ?>
+                <?php foreach ($menus as $menu): ?>
+                    <?php [$key, $label, $href, $icon, $group, $children] = array_pad($menu, 6, null); ?>
+                    <?php if ($group !== $currentGroup): ?>
+                        <?php if ($group !== null): ?><div class="side-label"><?= e($group) ?></div><?php endif; ?>
+                        <?php $currentGroup = $group; ?>
+                    <?php endif; ?>
+                    <?php if (is_array($children)): ?>
+                        <?php $childIsActive = in_array($active, array_column($children, 0), true); ?>
+                        <details class="side-submenu" <?= $childIsActive ? 'open' : '' ?>>
+                            <summary class="<?= $childIsActive ? 'active' : '' ?>">
+                                <span class="nav-icon" aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?>
+                                <span class="submenu-chevron" aria-hidden="true">⌄</span>
+                            </summary>
+                            <div class="submenu-links">
+                                <?php foreach ($children as [$childKey, $childLabel, $childHref]): ?>
+                                    <a class="<?= $active === $childKey ? 'active' : '' ?>" href="<?= e($childHref) ?>"><?= e($childLabel) ?></a>
+                                <?php endforeach; ?>
+                            </div>
+                        </details>
+                    <?php else: ?>
+                        <a class="<?= $active === $key ? 'active' : '' ?>" href="<?= e($href) ?>">
+                            <span class="nav-icon" aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?>
+                        </a>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <?php foreach ($menus as [$key, $label, $href]): ?>
+                    <a class="<?= $active === $key ? 'active' : '' ?>" href="<?= e($href) ?>">
+                        <span class="nav-dot"></span><?= e($label) ?>
+                    </a>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </nav>
+        <?php if (!$dashboardLayout): ?>
+            <div class="sidebar-bottom">
+                <span class="avatar"><?= e(mb_strtoupper(mb_substr($user['full_name'], 0, 1))) ?></span>
+                <span class="user-meta"><b><?= e($user['full_name']) ?></b><small><?= e(ucfirst($user['role'])) ?></small></span>
+                <a class="logout-link" href="../logout.php" title="Keluar">↗</a>
+            </div>
+        <?php endif; ?>
+    </aside>
+    <main class="main-content">
+        <?php if ($dashboardLayout): ?>
+            <?php $breadcrumbRole = $user['role'] === 'operator' ? 'Admin' : ($user['role'] === 'wali' ? 'Wali Kelas' : 'Guru'); ?>
+            <header class="topbar">
+                <button class="menu-toggle" id="sidebar-toggle" type="button" aria-label="Tampilkan atau sembunyikan menu" aria-controls="app-sidebar" aria-expanded="true">☰</button>
+                <div class="topbar-right">
+                    <span class="topbar-user"><?= e($user['role'] === 'operator' ? $schoolName : $user['full_name']) ?></span>
+                    <?php if ($user['role'] === 'operator'): ?>
+                        <img class="topbar-avatar" src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+                    <?php else: ?>
+                        <span class="avatar pale"><?= e(mb_strtoupper(mb_substr($user['full_name'], 0, 1))) ?></span>
+                    <?php endif; ?>
+                </div>
+            </header>
+            <div class="app-breadcrumb">
+                <a href="<?= e($menus[0][2]) ?>">Home</a><span>/</span><?= e($breadcrumbRole) ?><span>/</span><h1><?= e($title) ?></h1>
+            </div>
+            <script>
+                (function () {
+                    var toggle = document.getElementById('sidebar-toggle');
+                    if (!toggle) return;
+                    toggle.addEventListener('click', function () {
+                        var collapsed = document.body.classList.toggle('sidebar-collapsed');
+                        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    });
+                }());
+            </script>
+        <?php else: ?>
+            <header class="topbar">
+                <div><p class="breadcrumb">MTs · <?= e(ucfirst($user['role'])) ?></p><h1><?= e($title) ?></h1></div>
+                <div class="topbar-right"><span class="school-year">TA <?= e($schoolYear) ?></span><span class="avatar pale"><?= e(mb_strtoupper(mb_substr($user['full_name'], 0, 1))) ?></span></div>
+            </header>
+        <?php endif; ?>
+        <section class="page-body<?= $dashboardLayout && $active === 'dashboard' ? ' dashboard-home' : '' ?>">
+            <?php if ($message = take_flash()): ?>
+                <div class="alert <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
+            <?php endif; ?>
+    <?php
 }
 
 function render_footer(): void
 {
     ?>
-    </div>
-    <footer class="footer">RDM Lite <span>·</span> Raport Digital Madrasah</footer>
-</main>
-<script>
-const menuToggle = document.querySelector('.menu-toggle');
-const dashboardShell = document.querySelector('.dashboard-shell');
-menuToggle?.addEventListener('click', function () {
-    const collapsed = dashboardShell?.classList.toggle('sidebar-collapsed') ?? false;
-    menuToggle.setAttribute('aria-expanded', String(!collapsed));
-});
-</script>
-</body>
-</html>
-<?php
+        </section>
+        <footer class="footer">RDM Lite <span>·</span> Raport Digital Madrasah</footer>
+    </main>
+    </body>
+    </html>
+    <?php
 }

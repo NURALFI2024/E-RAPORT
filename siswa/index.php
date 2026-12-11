@@ -9,6 +9,8 @@ $reportPrintHeading = app_setting('report_print_heading', 'RAPOR PESERTA DIDIK')
 $reportPrintLocation = app_setting('report_print_location');
 $reportPrintFooter = app_setting('report_print_footer');
 $schoolProfile = $pdo->query('SELECT * FROM school_profile WHERE id = 1')->fetch();
+$reportPrintDate = app_setting('report_print_date');
+$reportPrintWatermark = app_setting('report_print_watermark', (string) ($schoolProfile['school_name'] ?? ''));
 $statement = $pdo->prepare(
     'SELECT s.id,s.nis,s.full_name,c.class_name,c.grade_level
      FROM students s JOIN classes c ON c.id=s.class_id WHERE s.user_id=:user LIMIT 1'
@@ -99,6 +101,7 @@ render_header('Rapor saya', 'dashboard', $user);
         </div>
     </div>
     <article class="report-paper">
+        <?php if ($reportPrintWatermark !== ''): ?><div class="report-watermark" aria-hidden="true"><?= e($reportPrintWatermark) ?></div><?php endif; ?>
         <header class="report-head">
             <p>MADRASAH TSANAWIYAH</p>
             <h2><?= e($schoolProfile['school_name'] ?? 'RAPOR PESERTA DIDIK') ?></h2>
@@ -142,7 +145,7 @@ render_header('Rapor saya', 'dashboard', $user);
             <div class="table-wrap"><table><thead><tr><th>TEMA</th><th>NAMA PROJEK</th><th>CATATAN CAPAIAN</th></tr></thead><tbody><?php foreach ($projects as $project): ?><tr><td><?= e($project['theme']) ?></td><td class="name-cell"><?= e($project['project_name']) ?></td><td><?= e($project['achievement_note']) ?></td></tr><?php endforeach; ?></tbody></table></div>
         </section>
         <?php endif; ?>
-        <div class="report-meta" style="margin-top:30px"><div><span>Validasi wali kelas</span><br><b><?= e($details['validator'] ?? 'Wali kelas') ?></b></div><div><span><?= e($reportPrintLocation ?: ($schoolProfile['district'] ?? $schoolProfile['regency'] ?? '')) ?>, <?= e(date('d F Y', strtotime($report['generated_at']))) ?></span><br><b>Kepala madrasah</b><br><br><b><?= e($schoolProfile['headmaster_name'] ?? '') ?: 'Belum diatur' ?></b><br><span><?= e($schoolProfile['headmaster_employee_number'] ?? '') ?></span></div><div><span>Status dokumen</span><br><b>Terbit · <?= e(date('d M Y', strtotime($report['generated_at']))) ?></b></div></div>
+        <div class="report-meta" style="margin-top:30px"><div><span>Validasi wali kelas</span><br><b><?= e($details['validator'] ?? 'Wali kelas') ?></b></div><div><span><?= e($reportPrintLocation ?: ($schoolProfile['district'] ?? $schoolProfile['regency'] ?? '')) ?>, <?= e(date('d F Y', strtotime($reportPrintDate ?: $report['generated_at']))) ?></span><br><b>Kepala madrasah</b><br><br><b><?= e($schoolProfile['headmaster_name'] ?? '') ?: 'Belum diatur' ?></b><br><span><?= e($schoolProfile['headmaster_employee_number'] ?? '') ?></span></div><div><span>Status dokumen</span><br><b>Terbit · <?= e(date('d M Y', strtotime($report['generated_at']))) ?></b></div></div>
         <?php if ($reportPrintFooter !== ''): ?><p class="muted" style="font-size:10px"><?= e($reportPrintFooter) ?></p><?php endif; ?>
         <p class="muted" style="font-size:10px">Dokumen ini merupakan pratinjau rapor digital untuk informasi hasil belajar. Dokumen fisik resmi dapat mengikuti kebijakan madrasah.</p>
     </article>

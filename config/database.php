@@ -40,9 +40,16 @@ function current_user(): ?array
 
 function app_setting(string $key, string $default = ''): string
 {
-    $statement = db()->prepare('SELECT setting_value FROM app_settings WHERE setting_key = :setting_key LIMIT 1');
-    $statement->execute(['setting_key' => $key]);
-    $value = $statement->fetchColumn();
+    try {
+        $statement = db()->prepare('SELECT setting_value FROM app_settings WHERE setting_key = :setting_key LIMIT 1');
+        $statement->execute(['setting_key' => $key]);
+        $value = $statement->fetchColumn();
+    } catch (PDOException $exception) {
+        if ($exception->getCode() !== '42S02') {
+            throw $exception;
+        }
+        $value = false;
+    }
 
     return $value === false ? $default : (string) $value;
 }

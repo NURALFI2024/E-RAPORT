@@ -225,9 +225,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (SELECT is_validated FROM report_details d
                  WHERE d.student_id=s.id AND d.academic_period=:detail_period
                    AND TRIM(d.character_note) <> \'\' AND TRIM(d.homeroom_note) <> \'\') AS details_validated
-             FROM students s WHERE s.class_id=:class_id'
+             FROM students s WHERE s.class_id=:class_id
+               AND (s.status=\'active\' OR s.graduation_year=:school_year)'
         );
-        $statement->execute(['period' => $period, 'detail_period' => $period, 'class_id' => $classId]);
+        $statement->execute(['period' => $period, 'detail_period' => $period, 'class_id' => $classId, 'school_year' => substr($period, 0, 9)]);
         $rows = $statement->fetchAll();
         $incomplete = count($rows) === 0;
         foreach ($rows as $row) {
@@ -389,9 +390,10 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
                         NULLIF((g.task_score IS NOT NULL)+(g.midterm_score IS NOT NULL)+(g.final_exam_score IS NOT NULL),0),1) AS average_score
              FROM students s
              LEFT JOIN grades g ON g.student_id=s.id AND g.assignment_id=:assignment AND g.academic_period=:period
-             WHERE s.class_id=:class_id ORDER BY s.full_name'
+             WHERE s.class_id=:class_id AND (s.status=\'active\' OR s.graduation_year=:school_year)
+             ORDER BY s.full_name'
         );
-        $statement->execute(['assignment' => $assignmentId, 'period' => $period, 'class_id' => $selectedAssignment['class_id']]);
+        $statement->execute(['assignment' => $assignmentId, 'period' => $period, 'class_id' => $selectedAssignment['class_id'], 'school_year' => substr($period, 0, 9)]);
         $studentRows = $statement->fetchAll();
         $statement = $pdo->prepare(
             'SELECT COUNT(*) FROM report_cards r JOIN students s ON s.id=r.student_id
@@ -449,12 +451,13 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
              LEFT JOIN grades g ON g.assignment_id=a.id AND g.student_id=s.id AND g.academic_period=:grade_period
              LEFT JOIN report_details d ON d.student_id=s.id AND d.academic_period=:detail_period
              LEFT JOIN report_cards r ON r.student_id=s.id AND r.academic_period=:report_period
-             WHERE c.id=:class_id
+             WHERE c.id=:class_id AND (s.status=\'active\' OR s.graduation_year=:school_year)
              GROUP BY s.id ORDER BY s.full_name'
         );
         $statement->execute([
             'period' => $period, 'grade_period' => $period, 'detail_period' => $period,
             'report_period' => $period, 'class_id' => $classId,
+            'school_year' => substr($period, 0, 9),
         ]);
         $homeroomRows = $statement->fetchAll();
     }

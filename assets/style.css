@@ -565,6 +565,12 @@ tr:last-child td{border-bottom:0}
 .student-history-panel .panel-head h3{font-size:11px}
 .student-selected-row{background:#e8f0ff!important}
 .student-selected-row a{color:#3325e8;font-weight:700}
+/* Kelulusan & alumni */
+.student-mode-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.student-check-all{display:flex;flex-direction:row;align-items:center;gap:7px;margin:0 0 10px;font-size:10px}
+.student-check-all input{width:15px;min-height:15px;margin:0;padding:0}
+.student-movement-form[data-graduation-form] td input[type=checkbox]{width:15px;min-height:15px;margin:0;padding:0}
+.student-alumni-filter{margin:0 0 12px;max-width:240px;font-size:10px}
 .student-graduation-table{max-height:360px;margin-top:14px}
 .student-graduation-table input[type=checkbox]{width:15px;min-height:15px;margin:0;padding:0}
 @media(max-width:900px){.student-movement-grid,.student-history-grid{grid-template-columns:1fr}}

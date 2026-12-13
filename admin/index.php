@@ -1747,10 +1747,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $statement->execute([
                 'grade_level' => $gradeLevel,
-                'curriculum' => 'Kurikulum 2013',
+                'curriculum' => $activeCurriculum,
             ]);
             if (!$statement->fetchColumn()) {
-                flash('KKM tingkat hanya tersedia untuk kelas dengan Kurikulum 2013.', 'error');
+                flash('KKM tingkat hanya tersedia untuk tingkat yang menggunakan ' . $activeCurriculum . '.', 'error');
                 break;
             }
             $statement = $pdo->prepare(
@@ -4287,7 +4287,7 @@ render_header($title, $tab, $user);
            ON k.grade_level = levels.grade_level AND k.academic_period = :period
          ORDER BY levels.grade_level'
     );
-    $levelKkmStatement->execute(['curriculum' => 'Kurikulum 2013', 'period' => $period]);
+    $levelKkmStatement->execute(['curriculum' => $activeCurriculum, 'period' => $period]);
     $levelKkmRows = $levelKkmStatement->fetchAll();
     $kkmRows = [];
     if ($classId > 0 && $period !== '') {
@@ -4304,10 +4304,10 @@ render_header($title, $tab, $user);
         $kkmRows = $statement->fetchAll();
     }
     ?>
-    <div class="page-heading"><div><h2>Data KKM Tingkat</h2><p>Atur nilai ketuntasan dan predikat tiap tingkat untuk Kurikulum 2013.</p></div></div>
+    <div class="page-heading"><div><h2>Data KKM Tingkat</h2><p>Atur nilai ketuntasan dan predikat tiap tingkat untuk <?= e($activeCurriculum) ?>.</p></div></div>
     <section class="panel">
         <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
-        <?php if ($levelKkmRows === []): ?><div class="notice">Belum ada tingkat dengan rombongan belajar Kurikulum 2013.</div><?php else: ?>
+        <?php if ($levelKkmRows === []): ?><div class="notice">Belum ada tingkat dengan rombongan belajar <?= e($activeCurriculum) ?>.</div><?php else: ?>
         <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_level_kkm"><input type="hidden" name="return_tab" value="report-kkm"><input type="hidden" name="academic_period" value="<?= e($period) ?>">
             <div class="table-wrap"><table><thead><tr><th>NOMOR</th><th>TINGKATAN</th><th>KKM</th><th>PREDIKAT</th><th>AKSI</th></tr></thead><tbody>
             <?php foreach ($levelKkmRows as $index => $row): $gradeLevel = (int) $row['grade_level']; ?><tr><td><?= $index + 1 ?></td><td><?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= $gradeLevel ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td><td><input name="predicate[<?= $gradeLevel ?>]" maxlength="30" value="<?= e($row['predicate'] ?? '') ?>" aria-label="Predikat tingkat <?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?>" style="width:120px"></td><td><button class="button primary" name="grade_level" value="<?= $gradeLevel ?>">Simpan</button></td></tr><?php endforeach; ?>
@@ -4384,7 +4384,7 @@ render_header($title, $tab, $user);
                ON k.class_id = s.class_id AND k.subject_id = sub.id AND k.academic_period = :kkm_period
              LEFT JOIN report_level_kkm level_kkm
                ON level_kkm.grade_level = c.grade_level AND level_kkm.academic_period = :level_period
-                  AND c.curriculum = \'Kurikulum 2013\'
+                  AND c.curriculum = :curriculum
              WHERE s.class_id = :class_id AND s.status = \'active\'
                AND g.academic_period = :grade_period AND g.status IN (\'validated\', \'locked\')
              GROUP BY s.id, sub.id
@@ -4393,6 +4393,7 @@ render_header($title, $tab, $user);
         $statement->execute([
             'kkm_period' => $period,
             'level_period' => $period,
+            'curriculum' => $activeCurriculum,
             'class_id' => $classId,
             'grade_period' => $period,
         ]);

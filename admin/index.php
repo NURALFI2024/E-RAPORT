@@ -4598,6 +4598,14 @@ render_header($title, $tab, $user);
         }
         unset($printStudent);
     }
+    $requestedStudentId = (int) ($_GET['student_id'] ?? 0);
+    $selectedPrintStudent = null;
+    foreach ($printStudents as $candidateStudent) {
+        if ((int) $candidateStudent['student_id'] === $requestedStudentId) {
+            $selectedPrintStudent = $candidateStudent;
+            break;
+        }
+    }
     $reportMovement = null;
     if ($selectedPrintStudent !== null) {
         $movementStatement = $pdo->prepare(
@@ -4645,21 +4653,6 @@ render_header($title, $tab, $user);
     ?>
     <div class="page-heading no-print"><div><h2>Cetak rapor</h2><p>Pratinjau cetak hanya tersedia untuk rapor yang sudah diterbitkan.</p></div><button type="button" class="button primary" onclick="window.print()" <?= $printStudents === [] ? 'disabled' : '' ?>>Cetak / Simpan PDF</button></div>
     <section class="panel no-print"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-print"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form></section>
-<<<<<<< HEAD
-    <?php if ($printStudents === []): ?><div class="notice no-print">Belum ada rapor terbit untuk kelas dan periode yang dipilih. Gunakan menu Kirim Nilai setelah semua syarat validasi terpenuhi.</div><?php endif; ?>
-    <?php foreach ($printStudents as $printStudent): ?>
-        <article class="report-paper operator-report-paper">
-            <?php if ($printWatermark !== ''): ?><div class="report-watermark" aria-hidden="true"><?= e($printWatermark) ?></div><?php endif; ?>
-            <header class="report-head"><p>MADRASAH TSANAWIYAH</p><h2><?= e($schoolProfile['school_name']) ?></h2><p><?= e(implode(' · ', array_filter([$schoolProfile['address'], $schoolProfile['district'], $schoolProfile['regency'], $schoolProfile['province']])) ?: 'Alamat madrasah belum diatur') ?></p><h2><?= e($printHeading) ?></h2><p><?= e($activeCurriculum) ?> · Tahun Pelajaran <?= e(substr($period, 0, 9)) ?></p></header>
-            <div class="report-meta"><div><span>Nama peserta didik</span><br><b><?= e($printStudent['full_name']) ?></b></div><div><span>NIS</span><br><b><?= e($printStudent['nis']) ?></b></div><div><span>Kelas</span><br><b><?= e($printStudent['class_name']) ?></b></div><div><span>Periode</span><br><b><?= e($period) ?></b></div></div>
-            <section class="panel"><div class="panel-head"><div><h3>Capaian hasil belajar</h3></div></div><div class="table-wrap"><table><thead><tr><th>NO</th><th>MATA PELAJARAN</th><th>TUGAS</th><th>PTS</th><th>PAS</th><th>NILAI AKHIR</th><th>CAPAIAN</th></tr></thead><tbody>
-            <?php foreach ($printStudent['grades'] as $index => $grade): ?><tr><td><?= $index + 1 ?></td><td><?= e($grade['subject_name']) ?></td><td><?= $grade['task_score'] !== null ? e(number_format((float) $grade['task_score'], 0)) : '—' ?></td><td><?= $grade['midterm_score'] !== null ? e(number_format((float) $grade['midterm_score'], 0)) : '—' ?></td><td><?= $grade['final_exam_score'] !== null ? e(number_format((float) $grade['final_exam_score'], 0)) : '—' ?></td><td><?= $grade['average_score'] !== null ? e(number_format((float) $grade['average_score'], 1, ',', '.')) : '—' ?></td><td><?= e($grade['achievement_note']) ?></td></tr><?php endforeach; ?>
-            </tbody></table></div></section>
-            <div class="report-meta"><div><span>Sakit</span><br><b><?= (int) ($printStudent['attendance_sick'] ?? 0) ?> hari</b></div><div><span>Izin</span><br><b><?= (int) ($printStudent['attendance_permit'] ?? 0) ?> hari</b></div><div><span>Tanpa keterangan</span><br><b><?= (int) ($printStudent['attendance_absent'] ?? 0) ?> hari</b></div><div><span>Ekstrakurikuler</span><br><b><?= e($printStudent['extracurricular'] ?: '—') ?></b></div></div>
-            <p><b>Perkembangan karakter</b><br><?= nl2br(e($printStudent['character_note'] ?? '')) ?></p><p><b>Catatan wali kelas</b><br><?= nl2br(e($printStudent['homeroom_note'] ?? '')) ?></p>
-            <div class="report-meta operator-signature"><div><span><?= e($printLocation ?: ($schoolProfile['district'] ?: $schoolProfile['regency'])) ?>, <?= e(date('d F Y', strtotime($printDate ?: $printStudent['generated_at']))) ?></span><br><b>Kepala Madrasah</b><br><br><br><b><?= e($schoolProfile['headmaster_name'] ?: ' ') ?></b><br><span><?= e($schoolProfile['headmaster_employee_number']) ?></span></div></div>
-            <?php if ($printFooter !== ''): ?><p class="muted operator-report-footer"><?= e($printFooter) ?></p><?php endif; ?>
-=======
     <?php if ($printStudents === []): ?>
         <div class="notice no-print">Belum ada rapor terbit untuk kelas dan periode yang dipilih. Gunakan menu Kirim Nilai setelah semua syarat validasi terpenuhi.</div>
     <?php else: ?>
@@ -4777,9 +4770,8 @@ render_header($title, $tab, $user);
                 <span><?= e($printStudent['class_name']) ?>. _ <?= e($printStudent['full_name']) ?> _ <?= e($printStudent['nisn'] ?: $printStudent['nis']) ?></span>
                 <span>Halaman 2</span>
             </footer>
->>>>>>> b3162d29c62ceb1ef0961619ec3409d1d30a436f
         </article>
-    <?php endforeach; ?>
+    <?php endif; ?>
 <?php endif; ?>
 <script>
     (function () {

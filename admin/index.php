@@ -4558,12 +4558,14 @@ render_header($title, $tab, $user);
     $printStudents = [];
     if ($classId > 0 && $period !== '') {
         $statement = $pdo->prepare(
-            'SELECT r.student_id, r.generated_at, s.nis, s.full_name, c.class_name, c.grade_level,
+            'SELECT r.student_id, r.generated_at, s.nis, s.nisn, s.full_name,
+                    c.class_name, c.grade_level, homeroom.full_name AS homeroom_name,
                     d.attendance_sick, d.attendance_permit, d.attendance_absent, d.extracurricular,
                     d.character_note, d.homeroom_note
              FROM report_cards r
              JOIN students s ON s.id = r.student_id
              JOIN classes c ON c.id = COALESCE(r.class_id, s.class_id)
+             LEFT JOIN users homeroom ON homeroom.id = c.homeroom_id
              LEFT JOIN report_details d ON d.student_id = s.id AND d.academic_period = :detail_period
              WHERE COALESCE(r.class_id, s.class_id) = :class_id AND r.academic_period = :report_period
              ORDER BY s.full_name'
@@ -4575,7 +4577,7 @@ render_header($title, $tab, $user);
         ]);
         $printStudents = $statement->fetchAll();
         $gradeStatement = $pdo->prepare(
-            'SELECT sub.subject_name, sub.curriculum_group, g.task_score, g.midterm_score,
+            'SELECT sub.subject_name, sub.curriculum_group, sub.sort_order, g.task_score, g.midterm_score,
                     g.final_exam_score, g.achievement_note,
                     ROUND((COALESCE(g.task_score, 0) + COALESCE(g.midterm_score, 0) + COALESCE(g.final_exam_score, 0)) /
                         NULLIF((g.task_score IS NOT NULL) + (g.midterm_score IS NOT NULL) + (g.final_exam_score IS NOT NULL), 0), 1) AS average_score
@@ -4584,7 +4586,7 @@ render_header($title, $tab, $user);
              JOIN subjects sub ON sub.id = a.subject_id
              WHERE g.student_id = :student_id AND g.academic_period = :grade_period
                AND g.status IN (\'validated\', \'locked\')
-             ORDER BY sub.curriculum_group, sub.subject_name'
+             ORDER BY sub.curriculum_group, sub.sort_order, sub.subject_name'
         );
         foreach ($printStudents as &$printStudent) {
             $gradeStatement->execute([
@@ -4595,14 +4597,54 @@ render_header($title, $tab, $user);
         }
         unset($printStudent);
     }
-    $printHeading = app_setting('report_print_heading', 'RAPOR PESERTA DIDIK');
+    $reportMovement = null;
+    if ($selectedPrintStudent !== null) {
+        $movementStatement = $pdo->prepare(
+            'SELECT m.movement_type, m.note, destination.class_name AS destination_class
+             FROM student_movements m
+             LEFT JOIN classes destination ON destination.id = m.to_class_id
+             WHERE m.student_id = :student_id AND m.academic_period = :period
+               AND m.movement_type IN (\'promotion\', \'graduation\')
+             ORDER BY m.created_at DESC, m.id DESC LIMIT 1'
+        );
+        $movementStatement->execute([
+            'student_id' => $selectedPrintStudent['student_id'],
+            'period' => $period,
+        ]);
+        $reportMovement = $movementStatement->fetch() ?: null;
+    }
     $printLocation = app_setting('report_print_location');
     $printFooter = app_setting('report_print_footer');
     $printDate = app_setting('report_print_date');
     $printWatermark = app_setting('report_print_watermark', $schoolProfile['school_name']);
+    $periodParts = explode(' - ', $period, 2);
+    $reportSchoolYear = $periodParts[0] ?? $period;
+    $reportSemester = $periodParts[1] ?? '';
+    $schoolAdministrativeAddress = implode(', ', array_filter([
+        $schoolProfile['district'] !== '' ? 'Kecamatan ' . $schoolProfile['district'] : '',
+        $schoolProfile['regency'] !== '' ? 'Kabupaten ' . $schoolProfile['regency'] : '',
+    ]));
+    if ($schoolProfile['province'] !== '') {
+        $schoolAdministrativeAddress .= ($schoolAdministrativeAddress !== '' ? ' - ' : '') . $schoolProfile['province'];
+    }
+    $reportTotalScore = 0;
+    if ($selectedPrintStudent !== null) {
+        foreach ($selectedPrintStudent['grades'] as $grade) {
+            if ($grade['average_score'] !== null) {
+                $reportTotalScore += (int) round((float) $grade['average_score']);
+            }
+        }
+    }
+    $reportPromotionLabel = '';
+    if (($reportMovement['movement_type'] ?? '') === 'graduation') {
+        $reportPromotionLabel = 'LULUS';
+    } elseif (($reportMovement['movement_type'] ?? '') === 'promotion') {
+        $reportPromotionLabel = 'Naik ke ' . ($reportMovement['destination_class'] ?: 'kelas berikutnya');
+    }
     ?>
     <div class="page-heading no-print"><div><h2>Cetak rapor</h2><p>Pratinjau cetak hanya tersedia untuk rapor yang sudah diterbitkan.</p></div><button type="button" class="button primary" onclick="window.print()" <?= $printStudents === [] ? 'disabled' : '' ?>>Cetak / Simpan PDF</button></div>
     <section class="panel no-print"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-print"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form></section>
+<<<<<<< HEAD
     <?php if ($printStudents === []): ?><div class="notice no-print">Belum ada rapor terbit untuk kelas dan periode yang dipilih. Gunakan menu Kirim Nilai setelah semua syarat validasi terpenuhi.</div><?php endif; ?>
     <?php foreach ($printStudents as $printStudent): ?>
         <article class="report-paper operator-report-paper">
@@ -4616,6 +4658,125 @@ render_header($title, $tab, $user);
             <p><b>Perkembangan karakter</b><br><?= nl2br(e($printStudent['character_note'] ?? '')) ?></p><p><b>Catatan wali kelas</b><br><?= nl2br(e($printStudent['homeroom_note'] ?? '')) ?></p>
             <div class="report-meta operator-signature"><div><span><?= e($printLocation ?: ($schoolProfile['district'] ?: $schoolProfile['regency'])) ?>, <?= e(date('d F Y', strtotime($printDate ?: $printStudent['generated_at']))) ?></span><br><b>Kepala Madrasah</b><br><br><br><b><?= e($schoolProfile['headmaster_name'] ?: ' ') ?></b><br><span><?= e($schoolProfile['headmaster_employee_number']) ?></span></div></div>
             <?php if ($printFooter !== ''): ?><p class="muted operator-report-footer"><?= e($printFooter) ?></p><?php endif; ?>
+=======
+    <?php if ($printStudents === []): ?>
+        <div class="notice no-print">Belum ada rapor terbit untuk kelas dan periode yang dipilih. Gunakan menu Kirim Nilai setelah semua syarat validasi terpenuhi.</div>
+    <?php else: ?>
+        <section class="panel no-print"><div class="panel-head"><div><h3>Daftar rapor terbit</h3><p>Pilih siswa untuk melihat dan mencetak rapornya.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>#</th><th>NIS</th><th>NAMA SISWA</th><th>AKSI</th></tr></thead><tbody>
+            <?php foreach ($printStudents as $index => $printStudent): ?><tr><td><?= $index + 1 ?></td><td><?= e($printStudent['nis']) ?></td><td class="name-cell"><?= e($printStudent['full_name']) ?></td><td><a class="button primary" href="index.php?tab=report-print&amp;class_id=<?= $classId ?>&amp;period=<?= rawurlencode($period) ?>&amp;student_id=<?= (int) $printStudent['student_id'] ?>">Cetak rapor</a></td></tr><?php endforeach; ?>
+            </tbody></table></div>
+        </section>
+    <?php endif; ?>
+    <?php if ($requestedStudentId > 0 && $selectedPrintStudent === null): ?><div class="notice no-print">Rapor siswa tidak ditemukan untuk kelas dan periode yang dipilih.</div><?php endif; ?>
+    <?php if ($selectedPrintStudent !== null): $printStudent = $selectedPrintStudent; ?>
+        <article class="operator-report-page operator-report-page-first">
+            <?php if ($printWatermark !== ''): ?><div class="report-watermark" aria-hidden="true"><?= e($printWatermark) ?></div><?php endif; ?>
+            <div class="operator-report-seal" aria-hidden="true"><img src="../assets/logo-kemenag.png" alt=""></div>
+            <header class="operator-report-letterhead">
+                <img src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+                <div>
+                    <p class="operator-report-ministry">KEMENTERIAN AGAMA REPUBLIK INDONESIA</p>
+                    <h2><?= e(mb_strtoupper($schoolProfile['school_name'])) ?></h2>
+                    <p><?= e($schoolProfile['address']) ?></p>
+                    <p><?= e($schoolAdministrativeAddress) ?></p>
+                </div>
+            </header>
+            <div class="operator-report-double-rule"></div>
+            <div class="operator-report-identities">
+                <div class="operator-report-identity-column">
+                    <div><b>NAMA</b><span>:</span><span><?= e($printStudent['full_name']) ?></span></div>
+                    <div><b>NIS/NISN</b><span>:</span><span><?= e($printStudent['nis']) ?> / <?= e($printStudent['nisn'] ?: '-') ?></span></div>
+                    <div><b>Madrasah</b><span>:</span><span><?= e($schoolProfile['school_name']) ?></span></div>
+                    <div><b>Alamat</b><span>:</span><span><?= e($schoolProfile['address']) ?></span></div>
+                </div>
+                <div class="operator-report-identity-column">
+                    <div><b>Kelas</b><span>:</span><span><?= e($printStudent['class_name']) ?></span></div>
+                    <div><b>Fase</b><span>:</span><span><?= (int) $printStudent['grade_level'] >= 7 && (int) $printStudent['grade_level'] <= 9 ? 'D' : '—' ?></span></div>
+                    <div><b>Semester</b><span>:</span><span><?= e($reportSemester) ?></span></div>
+                    <div><b>Tahun Ajaran</b><span>:</span><span><?= e($reportSchoolYear) ?></span></div>
+                </div>
+            </div>
+            <div class="operator-report-double-rule"></div>
+            <h1 class="operator-report-title">CAPAIAN HASIL BELAJAR</h1>
+            <table class="operator-report-grades">
+                <colgroup><col class="report-col-number"><col class="report-col-subject"><col class="report-col-score"><col class="report-col-competency"></colgroup>
+                <thead><tr><th colspan="2">Mata Pelajaran</th><th>Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
+                <tbody>
+                <?php
+                $subjectNumber = 0;
+                $religiousSubjectNumber = 0;
+                $religiousGroupShown = false;
+                foreach ($printStudent['grades'] as $grade):
+                    $isReligiousSubject = subject_parent_group((string) $grade['subject_name']) === 'Agama';
+                    if ($isReligiousSubject && !$religiousGroupShown):
+                        $subjectNumber++;
+                        $religiousGroupShown = true;
+                ?>
+                    <tr class="operator-report-subject-group"><td><?= $subjectNumber ?></td><td colspan="3">Pendidikan Agama Islam</td></tr>
+                <?php endif; ?>
+                    <tr>
+                        <td><?= $isReligiousSubject ? '' : ++$subjectNumber ?></td>
+                        <td><?= $isReligiousSubject ? chr(65 + $religiousSubjectNumber++) . '. ' : '' ?><?= e($grade['subject_name']) ?></td>
+                        <td class="operator-report-score"><?= $grade['average_score'] !== null ? e(number_format((float) round((float) $grade['average_score']), 0)) : '' ?></td>
+                        <td><?= e($grade['achievement_note']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                    <tr class="operator-report-total"><td colspan="2">Jumlah</td><td class="operator-report-score"><?= $reportTotalScore ?></td><td></td></tr>
+                </tbody>
+            </table>
+            <footer class="operator-report-page-footer">
+                <span><?= e($printStudent['class_name']) ?>. _ <?= e($printStudent['full_name']) ?> _ <?= e($printStudent['nisn'] ?: $printStudent['nis']) ?></span>
+                <span>Halaman 1</span>
+            </footer>
+        </article>
+        <article class="operator-report-page operator-report-page-second">
+            <?php if ($printWatermark !== ''): ?><div class="report-watermark" aria-hidden="true"><?= e($printWatermark) ?></div><?php endif; ?>
+            <div class="operator-report-seal" aria-hidden="true"><img src="../assets/logo-kemenag.png" alt=""></div>
+            <h2 class="operator-report-section-title">Ekstrakurikuler</h2>
+            <table class="operator-report-grid-table">
+                <thead><tr><th>No</th><th>Kegiatan Ekstrakurikuler</th><th>Nilai</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <?php for ($activityIndex = 0; $activityIndex < 4; $activityIndex++): ?>
+                    <tr><td><?= $activityIndex + 1 ?></td><td><?= $activityIndex === 0 ? e($printStudent['extracurricular'] ?? '') : '' ?></td><td></td><td></td></tr>
+                <?php endfor; ?>
+                </tbody>
+            </table>
+            <h2 class="operator-report-section-title">Prestasi</h2>
+            <table class="operator-report-grid-table operator-report-achievements">
+                <thead><tr><th>No</th><th>Jenis Prestasi</th><th colspan="2">Keterangan</th></tr></thead>
+                <tbody><?php for ($achievementIndex = 1; $achievementIndex <= 3; $achievementIndex++): ?><tr><td><?= $achievementIndex ?></td><td></td><td colspan="2"></td></tr><?php endfor; ?></tbody>
+            </table>
+            <h2 class="operator-report-section-title">Ketidakhadiran</h2>
+            <table class="operator-report-grid-table operator-report-attendance">
+                <tbody>
+                    <tr><th>Sakit</th><td><?= (int) ($printStudent['attendance_sick'] ?? 0) ?></td><td>Hari</td></tr>
+                    <tr><th>Izin</th><td><?= (int) ($printStudent['attendance_permit'] ?? 0) ?></td><td>Hari</td></tr>
+                    <tr><th>Alpa</th><td><?= (int) ($printStudent['attendance_absent'] ?? 0) ?></td><td>Hari</td></tr>
+                </tbody>
+            </table>
+            <h2 class="operator-report-section-title">Catatan Wali Kelas</h2>
+            <div class="operator-report-note-box">
+                <?php if (trim((string) ($printStudent['character_note'] ?? '')) !== ''): ?><p><b>Perkembangan karakter:</b> <?= nl2br(e($printStudent['character_note'])) ?></p><?php endif; ?>
+                <?php if (trim((string) ($printStudent['homeroom_note'] ?? '')) !== ''): ?><p><b>Catatan wali kelas:</b> <?= nl2br(e($printStudent['homeroom_note'])) ?></p><?php endif; ?>
+            </div>
+            <h2 class="operator-report-section-title">Tanggapan Orang Tua/Wali</h2>
+            <div class="operator-report-note-box operator-report-parent-note"></div>
+            <div class="operator-report-graduation">Keterangan Kenaikan/Kelulusan: <b><?= e($reportPromotionLabel) ?></b></div>
+            <div class="operator-report-signatures">
+                <div class="operator-report-parent-signature">Orang Tua/Wali<span></span></div>
+                <div class="operator-report-homeroom-signature">Wali Kelas<br><br><b><?= e($printStudent['homeroom_name'] ?: '') ?></b><br>NIP.</div>
+            </div>
+            <div class="operator-report-signature-date"><?= e($printLocation ?: ($schoolProfile['district'] ?: $schoolProfile['regency'])) ?>, <?= e(date('d F Y', strtotime($printDate ?: $printStudent['generated_at']))) ?></div>
+            <div class="operator-report-head-signature">
+                <div>Mengetahui<br>Kepala Madrasah<br><br><br><b><?= e($schoolProfile['headmaster_name']) ?></b><br>NIP. <?= e($schoolProfile['headmaster_employee_number']) ?></div>
+            </div>
+            <?php if ($printFooter !== ''): ?><p class="operator-report-footer"><?= e($printFooter) ?></p><?php endif; ?>
+            <footer class="operator-report-page-footer">
+                <span><?= e($printStudent['class_name']) ?>. _ <?= e($printStudent['full_name']) ?> _ <?= e($printStudent['nisn'] ?: $printStudent['nis']) ?></span>
+                <span>Halaman 2</span>
+            </footer>
+>>>>>>> b3162d29c62ceb1ef0961619ec3409d1d30a436f
         </article>
     <?php endforeach; ?>
 <?php endif; ?>

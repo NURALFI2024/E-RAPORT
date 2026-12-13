@@ -49,6 +49,8 @@ function render_header(string $title, string $active, array $user, ?array $menuO
             ]],
             ['accounts', 'Admin Aplikasi', 'index.php?tab=accounts', '⚙', 'ADMINISTRASI'],
             ['backup', 'Backup Restore', 'index.php?tab=backup', '⇧', 'ADMINISTRASI'],
+            ...($user['role'] === 'operator' ? [['akun-siswa', 'Akun siswa', '../admin/akun_siswa.php', '♙', 'AKUN']] : []),
+            ['sandi', 'Ganti sandi', '../sandi.php', '✱', 'AKUN'],
             ['logout', 'Logout', '../logout.php', '↪', 'AKUN'],
         ],
         'guru', 'wali' => [
@@ -71,7 +73,11 @@ function render_header(string $title, string $active, array $user, ?array $menuO
             $menu[4] = $menu[4] ?? null;
         }
         unset($menu);
+        $menus[] = ['sandi', 'Ganti sandi', '../sandi.php', '✱', 'AKUN'];
         $menus[] = ['logout', 'Logout', '../logout.php', '↪', 'AKUN'];
+    }
+    if (!$dashboardLayout && $user['role'] !== 'operator') {
+        $menus[] = ['sandi', 'Ganti sandi', '../sandi.php'];
     }
     ?>
     <!doctype html>

@@ -1,0 +1,70 @@
+/* Cetak rapor: ukuran mengikuti contoh PDF RDM (A4, satuan pt). */
+.rapor-page{position:relative;box-sizing:border-box;width:595pt;min-height:841pt;margin:16px auto;padding:34pt 34pt 40pt;overflow:hidden;isolation:isolate;color:#000;font:9pt/1.3 Helvetica,Arial,"Liberation Sans",sans-serif;box-shadow:0 1px 8px rgba(0,0,0,.18);
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg stroke='%2327a327' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M12 7v10M7 12h10M8.5 8.5l7 7M15.5 8.5l-7 7M54 49v10M49 54h10M50.5 50.5l7 7M57.5 50.5l-7 7'/%3E%3C/g%3E%3C/svg%3E");
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rapor-page p,.rapor-page dl,.rapor-page dd,.rapor-page h1,.rapor-page h2{margin:0;padding:0}
+.rapor-seal{position:absolute;z-index:-1;left:50%;top:245pt;width:240pt;transform:translateX(-50%);opacity:.13}
+.rapor-watermark-text{position:absolute;z-index:-1;left:0;right:0;top:560pt;text-align:center;font-size:40pt;font-weight:700;color:rgba(0,0,0,.06);transform:rotate(-30deg)}
+
+.rapor-kop{position:relative;height:64pt;border-bottom:1.2pt solid #000;text-align:center;padding-left:22pt!important}
+.rapor-kop img{position:absolute;left:8pt;top:1pt;width:64pt;height:57pt;object-fit:contain}
+.rapor-kop .rapor-ministry{font-size:12pt;font-weight:700;padding-top:6pt}
+.rapor-kop .rapor-school{font:700 12.8pt/1.25 "Times New Roman",Tinos,"Liberation Serif",serif}
+.rapor-kop .rapor-address{font:italic 9.8pt/1.2 "Times New Roman",Tinos,"Liberation Serif",serif}
+
+.rapor-identity{display:grid;grid-template-columns:275pt 1fr;padding:3pt 0 3pt 3pt;border-bottom:1.2pt solid #000}
+.rapor-identity dl{display:grid;grid-template-columns:54pt 1fr;grid-auto-rows:minmax(15.6pt,auto);align-items:center;align-content:start}
+.rapor-identity dl+dl{grid-template-columns:79pt 1fr}
+.rapor-identity dt{font-weight:400}
+.rapor-identity dd::before{content:":";display:inline-block;width:11pt}
+.rapor-page .rapor-title{font-size:12pt;font-weight:700;text-align:center;margin:19pt 0 14pt}
+
+/* !important: mengalahkan gaya tabel umum aplikasi di style.css */
+.rapor-page table.rapor-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;margin:0;background:transparent}
+.rapor-page .rapor-table th,.rapor-page .rapor-table td{border:.8pt solid #000!important;padding:2pt 4pt!important;height:17pt;background:transparent!important;color:#000!important;font-size:8.2pt!important;line-height:1.25;letter-spacing:0!important;text-transform:none!important;text-align:left;vertical-align:middle;white-space:normal!important;overflow-wrap:anywhere}
+.rapor-page .rapor-table th{font-weight:700;text-align:center}
+.rapor-page .rapor-table thead th{height:15pt}
+.rapor-page table.rapor-grades{width:514pt}
+.rapor-page .rapor-grades td.rapor-number{vertical-align:top;text-align:center;padding-top:5pt!important}
+.rapor-page .rapor-grades td.rapor-score{text-align:center}
+.rapor-page .rapor-grades td.rapor-competency{font:7pt/1.4 "DejaVu Sans",Verdana,sans-serif!important;text-align:justify}
+.rapor-page .rapor-grades tr.rapor-total td{font-size:9pt!important;font-weight:700}
+.rapor-page .rapor-table td.rapor-center{text-align:center}
+.rapor-page .rapor-table td.rapor-bold{font-weight:700}
+
+.rapor-page .rapor-section~.rapor-table td,.rapor-page .rapor-section~.rapor-table tbody th{height:17.8pt}
+.rapor-page .rapor-section{font-size:10.5pt;font-weight:700;line-height:1.2;margin:6pt 0 1pt;color:#000}
+.rapor-page .rapor-section:first-of-type{margin-top:4pt}
+.rapor-box{box-sizing:border-box;min-height:37pt;border:.8pt solid #000;padding:4pt 6pt;font-size:8.2pt}
+.rapor-box-parent{min-height:47pt}
+.rapor-result{margin-top:11pt;border:.8pt solid #000;padding:3pt 4pt;font-size:8.2pt;line-height:11pt}
+
+.rapor-signatures{position:relative;height:230pt;margin-top:16pt}
+.rapor-signatures>div{position:absolute}
+.rapor-signatures b{display:block;min-height:1.3em;margin-top:52pt}
+.rapor-sign-parent{left:22pt;top:12pt;width:115pt}
+.rapor-sign-parent span{display:block;width:113pt;margin-top:58pt;border-bottom:1.2pt solid #000}
+.rapor-sign-homeroom{left:338pt;top:0}
+.rapor-sign-head{left:220pt;top:90pt}
+.rapor-signatures .rapor-sign-head b{margin-top:56pt}
+.rapor-qr{left:2pt;top:128pt;width:73pt;height:73pt;background:#fff}
+.rapor-qr svg{display:block;width:100%;height:100%}
+.rapor-qr img{position:absolute;left:50%;top:50%;width:17pt;height:15pt;transform:translate(-50%,-50%);background:#fff;object-fit:contain}
+.rapor-note{font-size:7.5pt;text-align:center}
+.rapor-footer{position:absolute;left:34pt;right:34pt;bottom:14pt;display:flex;justify-content:space-between;align-items:flex-end;font-size:7.5pt}
+.rapor-footer span:last-child{font-size:9pt}
+
+@media screen and (max-width:900px){.page-body{overflow-x:auto}}
+
+@media print{
+    @page{size:A4 portrait;margin:0}
+    html,body{margin:0!important;padding:0!important;background:#fff!important;min-width:0!important}
+    .sidebar,.topbar,.app-breadcrumb,.footer,.no-print,.page-body>.flash,.page-body>.notice{display:none!important}
+    .main-content{margin:0!important;padding:0!important}
+    .page-body{margin:0!important;padding:0!important;max-width:none!important}
+    .rapor-page{margin:0;box-shadow:none;width:210mm;min-height:296mm;break-after:page;page-break-after:always}
+    .rapor-page:last-of-type{break-after:auto;page-break-after:auto}
+    .rapor-page tr,.rapor-signatures{break-inside:avoid}
+}
+/* Kolom nomor sempit: angka dua digit tidak boleh terpotong. */
+.rapor-page .rapor-grades td.rapor-number{padding-left:0!important;padding-right:0!important;white-space:nowrap!important}

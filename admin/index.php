@@ -872,12 +872,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $className = strtoupper(trim((string) ($_POST['class_name'] ?? '')));
             $grade = (int) ($_POST['grade_level'] ?? 0);
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade])
                 || !preg_match('/^' . $gradePrefixes[$grade] . '-[A-Z0-9]{1,10}$/D', $className)
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)) {
                 flash('Gunakan format kelas sesuai jenjang, misalnya VII-D, VIII-D, atau IX-D.', 'error');
                 break;
@@ -904,12 +904,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $firstSection = strtoupper(trim((string) ($_POST['first_section'] ?? '')));
             $lastSection = strtoupper(trim((string) ($_POST['last_section'] ?? '')));
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade]) || !preg_match('/^[A-Z]$/D', $firstSection)
                 || !preg_match('/^[A-Z]$/D', $lastSection) || $firstSection > $lastSection
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)) {
                 flash('Periksa jenjang, rentang rombel A–Z, jurusan, jenis, dan kurikulum.', 'error');
                 break;
@@ -938,14 +938,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $className = strtoupper(trim((string) ($_POST['class_name'] ?? '')));
             $grade = (int) ($_POST['grade_level'] ?? 0);
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $teacherInput = $_POST['teacher_id'] ?? null;
             $teacherId = $teacherInput === null ? null : filter_var($teacherInput, FILTER_VALIDATE_INT);
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade])
                 || !preg_match('/^' . $gradePrefixes[$grade] . '-[A-Z0-9]{1,10}$/D', $className)
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)
                 || $teacherId === false || $teacherId !== null && $teacherId < 0) {
                 flash('Periksa nama kelas, jenjang, jurusan, jenis, dan kurikulum.', 'error');
@@ -3801,7 +3801,7 @@ render_header($title, $tab, $user);
                 <label>Nama kelas<input name="class_name" maxlength="30" placeholder="VII-D" required></label>
                 <label>Tingkat<select name="grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
-                <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
+                <label>Jenis<select name="class_type"><option>Reguler</option></select></label>
                 <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
             </div>
             <div class="form-actions"><button class="button primary">Tambah kelas</button><button class="button outline" type="button" data-close-class-dialog>Batal</button></div>
@@ -3817,7 +3817,7 @@ render_header($title, $tab, $user);
                 <label>Rombel pertama<input name="first_section" maxlength="1" pattern="[A-Za-z]" placeholder="A" required></label>
                 <label>Rombel terakhir<input name="last_section" maxlength="1" pattern="[A-Za-z]" placeholder="D" required></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
-                <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
+                <label>Jenis<select name="class_type"><option>Reguler</option></select></label>
                 <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
             </div>
             <div class="form-actions"><button class="button primary">Buat rentang kelas</button><button class="button outline" type="button" data-close-class-dialog>Batal</button></div>
@@ -3834,7 +3834,7 @@ render_header($title, $tab, $user);
                     <label>Tingkat<select name="grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>" <?= (int) $classToEdit['grade_level'] === $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
                     <label>Wali kelas<select name="teacher_id"><option value="0">Belum ditentukan</option><?php foreach ($teachers as $teacher): ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) $classToEdit['homeroom_id'] === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endforeach; ?></select></label>
                     <label>Jurusan<input name="major" maxlength="100" required value="<?= e($classToEdit['major']) ?>"></label>
-                    <label>Jenis<select name="class_type"><option <?= $classToEdit['class_type'] === 'Paket' ? 'selected' : '' ?>>Paket</option><option <?= $classToEdit['class_type'] === 'Reguler' ? 'selected' : '' ?>>Reguler</option><option <?= $classToEdit['class_type'] === 'Unggulan' ? 'selected' : '' ?>>Unggulan</option></select></label>
+                    <label>Jenis<select name="class_type"><option>Reguler</option></select></label>
                     <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $classToEdit['curriculum'] === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
                 </div>
                 <div class="form-actions"><button class="button primary">Simpan perubahan</button><a class="button outline" href="index.php?tab=classes">Batal</a></div>

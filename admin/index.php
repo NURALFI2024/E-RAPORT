@@ -2,7 +2,6 @@
 declare(strict_types=1);
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../includes/layout.php';
-require __DIR__ . '/../includes/backup.php';
 require_once __DIR__ . '/../includes/curriculum.php';
 require_once __DIR__ . '/../includes/subjects.php';
 require_once __DIR__ . '/../includes/teacher_profiles.php';
@@ -97,7 +96,7 @@ $validTabs = [
     'dashboard', 'profile', 'students', 'student-promotion', 'student-transfer', 'student-history', 'student-alumni',
     'staff', 'teaching', 'classes', 'subjects', 'lembaga-settings', 'activities', 'reports',
     'report-extracurricular', 'report-send', 'report-kkm', 'report-settings', 'report-average', 'report-status',
-    'report-print', 'accounts', 'backup',
+    'report-print', 'accounts',
 ];
 if (!in_array($tab, $validTabs, true)) {
     $tab = 'dashboard';
@@ -1843,62 +1842,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             flash($message);
             break;
-        case 'download_backup':
-            $backup = create_rdm_backup($pdo);
-            header('Content-Type: application/json; charset=utf-8');
-            header('Content-Disposition: attachment; filename="rdm-backup-' . date('Ymd-His') . '.json"');
-            echo json_encode($backup, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-            exit;
-        case 'restore_backup':
-            if (($_POST['confirm_restore'] ?? '') !== 'RESTORE') {
-                flash('Ketik RESTORE untuk mengonfirmasi penggantian seluruh data aplikasi.', 'error');
-                break;
-            }
-            $file = $_FILES['backup_file'] ?? null;
-            if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
-                || !is_string($file['tmp_name'] ?? null) || (int) ($file['size'] ?? 0) > 20 * 1024 * 1024) {
-                flash('Pilih file backup JSON yang valid dengan ukuran maksimal 20 MB.', 'error');
-                break;
-            }
-            $contents = file_get_contents($file['tmp_name']);
-            if ($contents === false) {
-                flash('File backup tidak dapat dibaca.', 'error');
-                break;
-            }
-            try {
-                $backup = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
-                if (!is_array($backup) || !is_array($backup['tables']['users'] ?? null)) {
-                    throw new InvalidArgumentException('Data akun pada file backup tidak ditemukan.');
-                }
-                $backupOperator = null;
-                foreach ($backup['tables']['users'] as $backupUser) {
-                    if (is_array($backupUser) && (int) ($backupUser['id'] ?? 0) === (int) $user['id']
-                        && ($backupUser['username'] ?? '') === $user['username']
-                        && ($backupUser['role'] ?? '') === 'operator' && (int) ($backupUser['is_active'] ?? 0) === 1) {
-                        $backupOperator = $backupUser;
-                        break;
-                    }
-                }
-                if ($backupOperator === null) {
-                    throw new InvalidArgumentException('Backup harus memuat akun operator aktif yang sedang digunakan.');
-                }
-                restore_rdm_backup($pdo, $backup);
-            } catch (JsonException | InvalidArgumentException $exception) {
-                flash('Restore tidak dilakukan: ' . $exception->getMessage(), 'error');
-                break;
-            } catch (PDOException $exception) {
-                error_log('RDM backup restore failed: ' . $exception->getMessage());
-                flash('Restore gagal dan perubahan sudah dibatalkan. Periksa file backup dan skema database.', 'error');
-                break;
-            }
-            $_SESSION['user'] = [
-                'id' => (int) $backupOperator['id'],
-                'username' => (string) $backupOperator['username'],
-                'role' => 'operator',
-                'full_name' => (string) $backupOperator['full_name'],
-            ];
-            flash('Backup berhasil dipulihkan.');
-            break;
         default:
             flash('Perintah tidak dikenali. Muat ulang halaman dan coba kembali.', 'error');
             break;
@@ -2079,7 +2022,6 @@ $titleMap = [
     'report-status' => 'Status Nilai',
     'report-print' => 'Cetak Rapor',
     'accounts' => 'Admin Aplikasi',
-    'backup' => 'Backup Restore',
 ];
 $title = $titleMap[$tab];
 render_header($title, $tab, $user);
@@ -2193,23 +2135,6 @@ render_header($title, $tab, $user);
         </tr><?php endforeach; ?>
         </tbody></table></div>
     </section>
-<?php elseif ($tab === 'backup'): ?>
-    <div class="page-heading"><div><h2>Backup Restore</h2><p>Cadangkan atau pulihkan data aplikasi.</p></div></div>
-    <div class="grid-2">
-        <section class="panel"><div class="panel-head"><div><h3>Buat backup</h3><p>Unduh data aplikasi dalam format JSON.</p></div></div>
-            <p class="muted">File mencakup data akun, siswa, kelas, nilai, dan rapor. Simpan file dengan aman karena memuat data pribadi dan hash kata sandi.</p>
-            <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="download_backup"><input type="hidden" name="return_tab" value="backup"><button class="button primary">Unduh backup</button></form>
-        </section>
-        <section class="panel"><div class="panel-head"><div><h3>Pulihkan backup</h3><p>Restore akan mengganti seluruh data aplikasi saat ini.</p></div></div>
-            <div class="alert error">Pastikan membuat backup terlebih dahulu. File harus berasal dari aplikasi RDM dengan struktur database yang sama. Proses ini hanya dapat dilakukan oleh operator yang juga tersimpan aktif di dalam backup.</div>
-            <form method="post" enctype="multipart/form-data" class="form-stack">
-                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="restore_backup"><input type="hidden" name="return_tab" value="backup">
-                <label>File backup JSON<input type="file" name="backup_file" accept="application/json,.json" required></label>
-                <label>Ketik RESTORE untuk konfirmasi<input name="confirm_restore" autocomplete="off" required></label>
-                <button class="button danger">Pulihkan dan ganti data</button>
-            </form>
-        </section>
-    </div>
 <?php elseif ($tab === 'students'): ?>
     <?php
     $studentGradeFilter = (string) ($_GET['grade_level'] ?? 'all');

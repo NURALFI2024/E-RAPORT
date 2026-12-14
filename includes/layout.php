@@ -48,7 +48,6 @@ function render_header(string $title, string $active, array $user, ?array $menuO
                 ['report-send', 'Kirim Nilai', 'index.php?tab=report-send'],
             ]],
             ['accounts', 'Admin Aplikasi', 'index.php?tab=accounts', '⚙', 'ADMINISTRASI'],
-            ['backup', 'Backup Restore', 'index.php?tab=backup', '⇧', 'ADMINISTRASI'],
             ...($user['role'] === 'operator' ? [['akun-siswa', 'Akun siswa', '../admin/akun_siswa.php', '♙', 'AKUN']] : []),
             ['sandi', 'Ganti sandi', '../sandi.php', '✱', 'AKUN'],
             ['logout', 'Logout', '../logout.php', '↪', 'AKUN'],

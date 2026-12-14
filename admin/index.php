@@ -3461,11 +3461,8 @@ render_header($title, $tab, $user);
                     <label>Google reCAPTCHA<input value="Belum dikonfigurasi" disabled></label>
                 <?php endif; ?>
             </div>
-            <p class="muted">Untuk mengaktifkan reCAPTCHA, atur <code>RDM_RECAPTCHA_SITE_KEY</code> dan <code>RDM_RECAPTCHA_SECRET_KEY</code> sebagai environment server serta aktifkan ekstensi PHP cURL. Secret key tidak dimasukkan melalui halaman ini.</p>
             <div class="form-actions"><button class="button primary">Simpan pengaturan</button></div>
         </form>
-        <hr>
-        <div class="panel-head"><div><h3>Aplikasi Mobile</h3><p><label><input type="checkbox" disabled> Aktifkan akses mobile</label></p><small class="muted">Belum aktif: repositori ini belum memiliki aplikasi Android/iOS atau spesifikasi API mobile, jadi toggle saja tidak akan mengaktifkan integrasi.</small></div></div>
     </section>
 <?php elseif ($tab === 'subjects'): ?>
     <div class="page-heading"><div><h2>Mata Pelajaran</h2><p>Data mapel, induk, kelompok, jurusan, JJM, dan urutan tersimpan pada database.</p></div><button class="button primary" id="open-subject-dialog" type="button">Tambah mapel</button></div>

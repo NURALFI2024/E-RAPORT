@@ -2080,7 +2080,7 @@ render_header($title, $tab, $user);
     <div class="institution-profile-grid">
         <div class="institution-profile-side">
             <section class="institution-card">
-                <div class="institution-logo"><img src="../assets/logo-kemenag.png" alt="Logo RDM Lite"></div>
+                <div class="institution-logo"><img src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama"></div>
                 <h2><?= e($schoolProfile['school_name']) ?></h2>
                 <p>Profil operator madrasah</p>
             </section>
@@ -4649,7 +4649,7 @@ render_header($title, $tab, $user);
             <img class="rapor-seal" src="../assets/logo-kemenag.png" alt="">
             <?php if ($printWatermark !== ''): ?><div class="rapor-watermark-text" aria-hidden="true"><?= e($printWatermark) ?></div><?php endif; ?>
             <header class="rapor-kop">
-                <img src="../assets/logo-kemenag.png" alt="Logo RDM Lite">
+                <img src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
                 <p class="rapor-ministry">KEMENTERIAN AGAMA REPUBLIK INDONESIA</p>
                 <p class="rapor-school"><?= e($schoolProfile['school_name']) ?></p>
                 <p class="rapor-address"><?= e($schoolProfile['address']) ?></p>

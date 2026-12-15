@@ -92,7 +92,7 @@ function render_header(string $title, string $active, array $user, ?array $menuO
         <?php if ($dashboardLayout): ?>
             <div class="sidebar-brand">
                 <a class="brand" href="<?= e($menus[0][2]) ?>">
-                    <img class="brand-mark small" src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+                    <img class="brand-mark small" src="../assets/logo-kemenag.png" alt="Logo RDM Lite">
                     <span><b>RDM</b><small><?= e($schoolName) ?></small></span>
                 </a>
                 <?php if ($user['role'] === 'operator' && $periods !== []): ?>
@@ -123,7 +123,7 @@ function render_header(string $title, string $active, array $user, ?array $menuO
             </div>
         <?php else: ?>
             <a class="brand" href="<?= e($menus[0][2]) ?>">
-                <span class="brand-mark small">R</span>
+                <img class="brand-mark small" src="../assets/logo-kemenag.png" alt="Logo RDM Lite">
                 <span><b>RDM Lite</b><small>MTs · <?= e($assessmentSystem) ?></small></span>
             </a>
         <?php endif; ?>
@@ -180,7 +180,7 @@ function render_header(string $title, string $active, array $user, ?array $menuO
                 <div class="topbar-right">
                     <span class="topbar-user"><?= e($user['role'] === 'operator' ? $schoolName : $user['full_name']) ?></span>
                     <?php if ($user['role'] === 'operator'): ?>
-                        <img class="topbar-avatar" src="../assets/logo-kemenag.png" alt="Logo Kementerian Agama">
+                        <img class="topbar-avatar" src="../assets/logo-kemenag.png" alt="Logo RDM Lite">
                     <?php else: ?>
                         <span class="avatar pale"><?= e(mb_strtoupper(mb_substr($user['full_name'], 0, 1))) ?></span>
                     <?php endif; ?>

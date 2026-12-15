@@ -36,6 +36,12 @@ button,input,select,textarea{font:inherit}
 .login-card .login-foot{margin:14px 0 0;padding-top:12px;font-size:10px}
 .brand-mark{display:block;width:45px;height:45px;object-fit:contain;flex:none}
 .brand-mark.small{width:37px;height:37px}
+.login-brand-mark{width:220px;height:73px}
+.login-brand>span{display:none}
+.dashboard-shell .sidebar-brand .brand-mark.small{width:190px;height:63px}
+.dashboard-shell .sidebar-brand .brand>span{display:none}
+.student-shell .brand-mark.small{width:150px;height:50px}
+.student-shell .brand>span{display:none}
 .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--green);margin:28px 0 11px}
 .muted{color:var(--muted);line-height:1.65}
 .muted.light{max-width:330px;color:#c5ddd3}
@@ -195,7 +201,7 @@ tr:last-child td{border-bottom:0}
 .topbar-right{gap:10px}
 .topbar-user{font-size:11px;font-weight:600}
 .menu-toggle{padding:6px 9px;border:0;background:transparent;color:#fff;font-size:19px;line-height:1;cursor:pointer}
-.topbar-avatar{width:29px;height:29px;padding:3px;border-radius:50%;background:#fff;object-fit:contain}
+.topbar-avatar{width:82px;height:29px;padding:2px 4px;border-radius:4px;background:#fff;object-fit:contain}
 .app-breadcrumb{display:flex;align-items:center;gap:8px}
 .app-breadcrumb h1{margin:0;color:#344a65;font-size:10px;font-weight:600;letter-spacing:0}
 .dashboard-home>.page-heading{display:none}

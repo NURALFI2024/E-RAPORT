@@ -78,7 +78,7 @@ $schoolName = db()->query('SELECT school_name FROM school_profile WHERE id = 1')
 <main class="login-shell">
     <section class="login-intro">
         <a class="login-brand" href="index.php" aria-label="RDM <?= e($schoolName) ?>">
-            <img class="login-brand-mark" src="assets/logo-kemenag.png" alt="Logo RDM Lite">
+            <img class="login-brand-mark" src="assets/logo-kemenag.png" alt="Logo Kementerian Agama">
             <span><b>RDM</b><small>RAPOR DIGITAL MADRASAH</small></span>
         </a>
         <div class="login-message">

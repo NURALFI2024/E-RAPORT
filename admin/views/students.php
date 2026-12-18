@@ -86,7 +86,7 @@ $__whileIndex_3 = -1;
 while (++$__whileIndex_3 < count($__whileKeys_3)):
     $index = $__whileKeys_3[$__whileIndex_3];
     $student = $__whileItems_3[$__whileKeys_3[$__whileIndex_3]]; ?>
-                <?php $studentPhoto = student_profile_photo_url(
+                <?php $studentPhoto = student_photo_url(
                     is_string($student['photo_path']) ? $student['photo_path'] : null,
                     (string) $student['gender']
                 ); ?>
@@ -148,7 +148,7 @@ $__whileKeys_5 = array_keys($__whileItems_5);
 $__whileIndex_5 = -1;
 while (++$__whileIndex_5 < count($__whileKeys_5)):
     $student = $__whileItems_5[$__whileKeys_5[$__whileIndex_5]]; ?>
-        <?php $studentPhoto = student_profile_photo_url(
+        <?php $studentPhoto = student_photo_url(
             is_string($student['photo_path']) ? $student['photo_path'] : null,
             (string) $student['gender']
         ); ?>

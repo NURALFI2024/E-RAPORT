@@ -1,0 +1,8 @@
+    <div class="page-heading"><div><h2>Pengaturan Cetak Rapor</h2></div></div>
+    <section class="panel">
+        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_report_print_settings"><input type="hidden" name="return_tab" value="report-settings">
+            <div class="form-grid"><label>Tempat Cetak<input name="report_print_location" maxlength="120" value="<?= e(app_setting('report_print_location')) ?>" placeholder="Nama kabupaten atau kecamatan"><small>Isi dengan nama kabupaten atau kecamatan.</small></label><label>Tanggal Cetak<input type="date" name="report_print_date" value="<?= e(app_setting('report_print_date', date('Y-m-d'))) ?>" required><small>Tanggal yang ditampilkan pada rapor cetak.</small></label><label class="span-2">Watermark<input name="report_print_watermark" maxlength="80" value="<?= e(app_setting('report_print_watermark', $schoolProfile['school_name'])) ?>" placeholder="Nama madrasah"><small>Kosongkan jika tidak ingin menggunakan watermark.</small></label></div>
+            <details class="report-print-advanced"><summary>Pengaturan tambahan</summary><div class="form-grid"><label class="span-2">Judul rapor<input name="report_print_heading" maxlength="150" value="<?= e(app_setting('report_print_heading', 'RAPOR PESERTA DIDIK')) ?>"></label><label class="span-2">Catatan kaki<textarea name="report_print_footer" maxlength="255" rows="3"><?= e(app_setting('report_print_footer')) ?></textarea></label></div></details>
+            <div class="form-actions"><button class="button primary">Simpan</button></div>
+        </form>
+    </section>

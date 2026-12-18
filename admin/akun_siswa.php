@@ -26,7 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $statement->execute(['class_id' => $classId]);
     $created = [];
     $skipped = [];
-    foreach ($statement->fetchAll() as $student) {
+    $__whileItems_0 = $statement->fetchAll();
+    $__whileKeys_0 = array_keys($__whileItems_0);
+    $__whileIndex_0 = -1;
+    while (++$__whileIndex_0 < count($__whileKeys_0)) {
+        $student = $__whileItems_0[$__whileKeys_0[$__whileIndex_0]];
         $password = $makePassword();
         $hash = password_hash($password, PASSWORD_DEFAULT);
         if ($resetId > 0) {
@@ -75,17 +79,29 @@ render_header('Akun siswa', 'akun-siswa', $user);
 <?php if ($newAccounts): ?>
     <section class="panel"><div class="panel-head"><div><h3>Catat atau cetak sekarang</h3><p>Kata sandi ini hanya tampil satu kali.</p></div><button type="button" class="button outline no-print" onclick="window.print()">Cetak</button></div>
         <div class="table-wrap"><table><thead><tr><th>NAMA</th><th>NAMA PENGGUNA</th><th>KATA SANDI</th></tr></thead><tbody>
-        <?php foreach ($newAccounts as [$name, $username, $password]): ?><tr><td><?= e($name) ?></td><td><?= e($username) ?></td><td><b><?= e($password) ?></b></td></tr><?php endforeach; ?>
+        <?php $__whileItems_1 = $newAccounts;
+$__whileKeys_1 = array_keys($__whileItems_1);
+$__whileIndex_1 = -1;
+while (++$__whileIndex_1 < count($__whileKeys_1)):
+    [$name, $username, $password] = $__whileItems_1[$__whileKeys_1[$__whileIndex_1]]; ?><tr><td><?= e($name) ?></td><td><?= e($username) ?></td><td><b><?= e($password) ?></b></td></tr><?php endwhile; ?>
         </tbody></table></div>
     </section>
 <?php endif; ?>
 <section class="panel no-print">
-    <form method="get" class="toolbar"><label>Kelas<select name="class_id" onchange="this.form.submit()"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label></form>
+    <form method="get" class="toolbar"><label>Kelas<select name="class_id" onchange="this.form.submit()"><?php $__whileItems_2 = $classes;
+$__whileKeys_2 = array_keys($__whileItems_2);
+$__whileIndex_2 = -1;
+while (++$__whileIndex_2 < count($__whileKeys_2)):
+    $class = $__whileItems_2[$__whileKeys_2[$__whileIndex_2]]; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label></form>
     <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="class_id" value="<?= $classId ?>">
         <div class="table-wrap"><table><thead><tr><th>NIS</th><th>NAMA</th><th>AKUN</th><th>AKSI</th></tr></thead><tbody>
-        <?php foreach ($students as $student): ?><tr><td><?= e($student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td>
+        <?php $__whileItems_3 = $students;
+$__whileKeys_3 = array_keys($__whileItems_3);
+$__whileIndex_3 = -1;
+while (++$__whileIndex_3 < count($__whileKeys_3)):
+    $student = $__whileItems_3[$__whileKeys_3[$__whileIndex_3]]; ?><tr><td><?= e($student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td>
             <td><span class="badge <?= $student['username'] ? 'green' : 'amber' ?>"><?= $student['username'] ? e($student['username']) : 'Belum ada' ?></span></td>
-            <td><?php if ($student['username']): ?><button class="button secondary" name="reset_student_id" value="<?= (int) $student['id'] ?>" onclick="return confirm('Atur ulang kata sandi siswa ini?')">Atur ulang sandi</button><?php endif; ?></td></tr><?php endforeach; ?>
+            <td><?php if ($student['username']): ?><button class="button secondary" name="reset_student_id" value="<?= (int) $student['id'] ?>" onclick="return confirm('Atur ulang kata sandi siswa ini?')">Atur ulang sandi</button><?php endif; ?></td></tr><?php endwhile; ?>
         <?php if (!$students): ?><tr><td colspan="4" class="empty-state">Belum ada siswa aktif di kelas ini.</td></tr><?php endif; ?>
         </tbody></table></div>
         <div class="form-actions"><button class="button primary" <?= $students ? '' : 'disabled' ?>>Buat akun untuk yang belum punya</button></div>

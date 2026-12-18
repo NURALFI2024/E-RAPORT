@@ -38,7 +38,7 @@ while (++$__whileIndex_1 < count($__whileKeys_1)):
         </div>
         <div class="table-wrap"><table class="subject-data-table student-data-table" id="alumni-data">
             <thead><tr><th>No</th><th>Foto</th><th>NIS</th><th>NISN</th><th>Nama</th><th>L/P</th><th>TTL</th><th>Kelas Akhir</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>
-            <?php $alumniIndex = 0; while ($alumniIndex < count($alumniRows)): ?><?php $alumni = $alumniRows[$alumniIndex]; $alumniPhoto = student_profile_photo_url(
+            <?php $alumniIndex = 0; while ($alumniIndex < count($alumniRows)): ?><?php $alumni = $alumniRows[$alumniIndex]; $alumniPhoto = student_photo_url(
                 is_string($alumni['photo_path']) ? $alumni['photo_path'] : null,
                 (string) $alumni['gender']
             ); ?>

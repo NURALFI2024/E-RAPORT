@@ -61,6 +61,8 @@ render_header($titleMap[$tab], $tab, $user);
 
 $view = match ($tab) {
     'student-promotion', 'student-transfer' => 'movement',
+    'student-history' => 'history',
+    'student-alumni' => 'alumni',
     'report-send', 'reports' => 'reports',
     default => $tab,
 };

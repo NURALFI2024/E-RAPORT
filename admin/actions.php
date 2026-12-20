@@ -965,17 +965,8 @@ function handle_admin_post(PDO $pdo, array $user, string $tab, array $validTabs,
 
         case 'update_app_settings':
             $activeCurriculum = trim((string) ($_POST['active_curriculum'] ?? ''));
-            $recaptchaPreference = (string) ($_POST['recaptcha_enabled'] ?? '0');
-            if (!in_array($activeCurriculum, curriculum_options(), true)
-                || !in_array($recaptchaPreference, ['0', '1'], true)) {
+            if (!in_array($activeCurriculum, curriculum_options(), true)) {
                 flash('Pengaturan aplikasi tidak valid.', 'error');
-                break;
-            }
-            if ($recaptchaPreference === '1'
-                && ((getenv('RDM_RECAPTCHA_SITE_KEY') ?: '') === ''
-                    || (getenv('RDM_RECAPTCHA_SECRET_KEY') ?: '') === ''
-                    || !function_exists('curl_init'))) {
-                flash('reCAPTCHA belum dapat diaktifkan. Atur kedua kunci pada environment server dan pastikan ekstensi PHP cURL tersedia.', 'error');
                 break;
             }
             $pdo->beginTransaction();
@@ -984,7 +975,6 @@ function handle_admin_post(PDO $pdo, array $user, string $tab, array $validTabs,
             sync_all_class_subjects($pdo);
             save_app_setting('active_curriculum', $activeCurriculum);
             save_app_setting('assessment_system', $activeCurriculum);
-            save_app_setting('recaptcha_enabled', $recaptchaPreference);
             $pdo->commit();
             flash('Pengaturan lembaga berhasil disimpan.');
             break;

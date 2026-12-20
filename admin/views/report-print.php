@@ -161,7 +161,7 @@ while (++$__whileIndex_5 < count($__whileKeys_5)):
         });
 
         // Format isian: "Banjari:Sangat Baik, Futsal:Baik"
-        $activityRows = [];
+        $activityRowsByName = [];
         $__whileItems_8 = preg_split('/[;,\r\n]+/', (string) ($printStudent['extracurricular'] ?? ''));
         $__whileKeys_8 = array_keys($__whileItems_8);
         $__whileIndex_8 = -1;
@@ -180,8 +180,12 @@ while (++$__whileIndex_5 < count($__whileKeys_5)):
                 $prefix = ['Sangat Baik' => 'Sangat aktif', 'Baik' => 'Aktif', 'Cukup' => 'Cukup aktif', 'Kurang' => 'Kurang aktif'][$predicate];
                 $description = $prefix . ' dalam kegiatan ' . $activityName;
             }
-            $activityRows[] = [$activityName, $predicate, $description];
+            $activityKey = mb_strtolower(preg_replace('/\s+/', ' ', $activityName));
+            if (!array_key_exists($activityKey, $activityRowsByName) || $predicate !== '') {
+                $activityRowsByName[$activityKey] = [$activityName, $predicate, $description];
+            }
         }
+        $activityRows = array_values($activityRowsByName);
         if ($activityRows === []) {
             $activityRows[] = ['', '', ''];
         }

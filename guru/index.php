@@ -6,7 +6,7 @@ $user = require_role('guru', 'wali');
 $pdo = db();
 $assessmentSystem = app_setting('assessment_system', 'Kurikulum Merdeka');
 $tab = (string) ($_GET['tab'] ?? 'dashboard');
-if (!in_array($tab, ['dashboard', 'grades', 'homeroom'], true)) {
+if (!in_array($tab, ['dashboard', 'grades', 'homeroom', 'extracurricular'], true)) {
     $tab = 'dashboard';
 }
 $periods = academic_periods();
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $action = (string) ($_POST['action'] ?? '');
     $returnTab = (string) ($_POST['return_tab'] ?? $tab);
-    if (!in_array($returnTab, ['dashboard', 'grades', 'homeroom'], true)) {
+    if (!in_array($returnTab, ['dashboard', 'grades', 'homeroom', 'extracurricular'], true)) {
         $returnTab = 'dashboard';
     }
 
@@ -301,6 +301,135 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('index.php?tab=homeroom&period=' . rawurlencode($period) . '&class_id=' . $classId);
     }
+
+    if ($action === 'save_extracurricular_grades') {
+        $activityId = (int) ($_POST['activity_id'] ?? 0);
+        $classId = (int) ($_POST['class_id'] ?? 0);
+        $period = trim((string) ($_POST['academic_period'] ?? ''));
+        $returnUrl = 'index.php?tab=extracurricular&period=' . rawurlencode($period)
+            . '&class_id=' . $classId . '&activity_id=' . $activityId;
+        if (!in_array($period, $periods, true) || $activityId < 1 || $classId < 1) {
+            flash('Kegiatan, kelas, atau periode akademik tidak valid.', 'error');
+            redirect('index.php?tab=extracurricular');
+        }
+
+        $statement = $pdo->prepare(
+            'SELECT e.activity_name FROM extracurricular_coordinators ec
+             JOIN extracurriculars e ON e.id=ec.activity_id
+             WHERE ec.activity_id=:activity_id AND ec.teacher_id=:teacher_id
+               AND ec.academic_period=:period'
+        );
+        $statement->execute([
+            'activity_id' => $activityId,
+            'teacher_id' => $user['id'],
+            'period' => $period,
+        ]);
+        $activityName = $statement->fetchColumn();
+        if (!is_string($activityName)) {
+            http_response_code(403);
+            exit('Anda bukan pembina untuk kegiatan ekstrakurikuler ini.');
+        }
+
+        $statement = $pdo->prepare('SELECT id FROM classes WHERE id=:class_id');
+        $statement->execute(['class_id' => $classId]);
+        if (!$statement->fetchColumn()) {
+            flash('Kelas yang dipilih tidak ditemukan.', 'error');
+            redirect($returnUrl);
+        }
+        $statement = $pdo->prepare(
+            'SELECT COUNT(*) FROM report_cards r JOIN students s ON s.id=r.student_id
+             WHERE s.class_id=:class_id AND r.academic_period=:period'
+        );
+        $statement->execute(['class_id' => $classId, 'period' => $period]);
+        if ((int) $statement->fetchColumn() > 0) {
+            flash('Rapor kelas ini sudah diterbitkan dan dikunci operator.', 'error');
+            redirect($returnUrl);
+        }
+
+        $gradeInputs = $_POST['students'] ?? null;
+        if (!is_array($gradeInputs)) {
+            flash('Daftar nilai ekstrakurikuler tidak valid.', 'error');
+            redirect($returnUrl);
+        }
+        $studentStatement = $pdo->prepare(
+            'SELECT id FROM students WHERE class_id=:class_id AND status=\'active\' ORDER BY full_name'
+        );
+        $studentStatement->execute(['class_id' => $classId]);
+        $studentIds = array_map('intval', $studentStatement->fetchAll(PDO::FETCH_COLUMN));
+        if ($studentIds === [] || count($gradeInputs) !== count($studentIds)) {
+            flash('Daftar siswa berubah atau tidak lengkap. Muat ulang halaman lalu coba kembali.', 'error');
+            redirect($returnUrl);
+        }
+        $validatedGrades = [];
+        foreach ($studentIds as $studentId) {
+            if (!array_key_exists((string) $studentId, $gradeInputs)
+                && !array_key_exists($studentId, $gradeInputs)) {
+                flash('Daftar siswa tidak sesuai dengan kelas yang dipilih. Muat ulang halaman.', 'error');
+                redirect($returnUrl);
+            }
+            $grade = $gradeInputs[$studentId] ?? $gradeInputs[(string) $studentId] ?? '';
+            if (!is_string($grade) || !in_array($grade, ['', 'Sangat Baik', 'Baik', 'Cukup', 'Kurang'], true)) {
+                flash('Pilih nilai ekstrakurikuler yang tersedia.', 'error');
+                redirect($returnUrl);
+            }
+            $validatedGrades[$studentId] = $grade;
+        }
+
+        $detailStatement = $pdo->prepare(
+            'SELECT extracurricular FROM report_details
+             WHERE student_id=:student_id AND academic_period=:period FOR UPDATE'
+        );
+        $saveStatement = $pdo->prepare(
+            'INSERT INTO report_details
+                (student_id, academic_period, extracurricular, character_note, homeroom_note)
+             VALUES (:student_id, :period, :extracurricular, \'\', \'\')
+             ON DUPLICATE KEY UPDATE extracurricular=VALUES(extracurricular),
+                 is_validated=0, validated_by=NULL'
+        );
+        $activityPattern = '/^' . preg_quote($activityName, '/') . '\s*[:=(]\s*(?:Sangat Baik|Baik|Cukup|Kurang)\s*\)?$/iu';
+        $pdo->beginTransaction();
+        try {
+            foreach ($studentIds as $studentId) {
+                $grade = $validatedGrades[$studentId];
+                $detailStatement->execute(['student_id' => $studentId, 'period' => $period]);
+                $currentValue = $detailStatement->fetchColumn();
+                $items = is_string($currentValue) && $currentValue !== ''
+                    ? preg_split('/[;,\r\n]+/', $currentValue)
+                    : [];
+                if (!is_array($items)) {
+                    $items = [];
+                }
+                $activityNameKey = mb_strtolower(trim($activityName));
+                $items = array_values(array_filter(array_map('trim', $items), static function (string $item) use ($activityPattern, $activityNameKey): bool {
+                    return $item !== ''
+                        && preg_match($activityPattern, $item) !== 1
+                        && mb_strtolower($item) !== $activityNameKey;
+                }));
+                if ($grade !== '') {
+                    $items[] = $activityName . ':' . $grade;
+                }
+                $extracurricular = implode(', ', $items);
+                if (mb_strlen($extracurricular) > 180) {
+                    $pdo->rollBack();
+                    flash('Gabungan nilai ekstrakurikuler melebihi batas 180 karakter pada salah satu siswa.', 'error');
+                    redirect($returnUrl);
+                }
+                $saveStatement->execute([
+                    'student_id' => $studentId,
+                    'period' => $period,
+                    'extracurricular' => $extracurricular,
+                ]);
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+        flash('Nilai ekstrakurikuler tersimpan dan diteruskan ke wali kelas untuk divalidasi.');
+        redirect($returnUrl);
+    }
 }
 
 $teacherMenus = [
@@ -309,6 +438,7 @@ $teacherMenus = [
 if ($homerooms !== []) {
     $teacherMenus[] = ['homeroom', 'Wali kelas', 'index.php?tab=homeroom'];
 }
+$teacherMenus[] = ['extracurricular', 'Nilai Ekstrakurikuler', 'index.php?tab=extracurricular'];
 foreach ($assignments as $assignment) {
     $teacherMenus[] = [
         'assignment_' . $assignment['id'],
@@ -326,7 +456,12 @@ if ($tab === 'grades') {
         }
     }
 }
-$titleMap = ['dashboard' => 'Dashboard', 'grades' => 'Input nilai', 'homeroom' => 'Wali kelas'];
+$titleMap = [
+    'dashboard' => 'Dashboard',
+    'grades' => 'Input nilai',
+    'homeroom' => 'Wali kelas',
+    'extracurricular' => 'Nilai Ekstrakurikuler',
+];
 render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod);
 ?>
 <?php if ($tab === 'dashboard'): ?>
@@ -518,7 +653,7 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
     <?php if (!$homerooms): ?><div class="notice">Akun Anda belum ditetapkan sebagai wali kelas. Jika ditugaskan, akses validasi tetap berada di menu Guru.</div>
     <?php else: ?>
         <section class="panel"><form method="get" class="toolbar"><input type="hidden" name="tab" value="homeroom"><label>Kelas<select name="class_id"><?php foreach ($homerooms as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
-        <div class="notice">Nilai mapel dikirim masing-masing guru. Simpan catatan setiap siswa, lalu validasi kelas untuk meneruskan data lengkap kepada operator.</div>
+        <div class="notice">Nilai mapel dan ekstrakurikuler dikirim guru/pembina masing-masing. Simpan catatan setiap siswa, lalu validasi kelas untuk meneruskan data lengkap kepada operator.</div>
         <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>SISWA</th><th>NILAI MAPEL</th><th>SAKIT</th><th>IZIN</th><th>ALPA</th><th>EKSTRAKURIKULER</th><th>CATATAN SIKAP</th><th>CATATAN WALI KELAS</th><th>AKSI</th></tr></thead><tbody>
         <?php foreach ($homeroomRows as $student): $formId = 'save-detail-' . (int) $student['id']; ?><tr>
             <td><form id="<?= e($formId) ?>" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_detail"><input type="hidden" name="return_tab" value="homeroom"><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="student_id" value="<?= (int) $student['id'] ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"></form><div class="name-cell"><?= e($student['full_name']) ?></div><div class="sub-cell"><?= e($student['nis']) ?></div></td>
@@ -537,5 +672,115 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
         <?php endif; ?>
         </section>
     <?php endif; ?>
+<?php elseif ($tab === 'extracurricular'): ?>
+    <?php
+    $period = (string) ($_GET['period'] ?? $activePeriod);
+    if (!in_array($period, $periods, true)) {
+        $period = $activePeriod;
+    }
+    $activityStatement = $pdo->prepare(
+        'SELECT e.id, e.activity_code, e.activity_name
+         FROM extracurricular_coordinators ec
+         JOIN extracurriculars e ON e.id=ec.activity_id
+         WHERE ec.teacher_id=:teacher_id AND ec.academic_period=:period
+         ORDER BY e.activity_name'
+    );
+    $activityStatement->execute(['teacher_id' => $user['id'], 'period' => $period]);
+    $teacherActivities = $activityStatement->fetchAll();
+    $activityId = (int) ($_GET['activity_id'] ?? ($teacherActivities[0]['id'] ?? 0));
+    $selectedActivity = null;
+    foreach ($teacherActivities as $activity) {
+        if ((int) $activity['id'] === $activityId) {
+            $selectedActivity = $activity;
+            break;
+        }
+    }
+    $classList = $pdo->query(
+        'SELECT id, class_name FROM classes ORDER BY grade_level, class_name'
+    )->fetchAll();
+    $classId = (int) ($_GET['class_id'] ?? ($classList[0]['id'] ?? 0));
+    $selectedClassExists = false;
+    foreach ($classList as $class) {
+        if ((int) $class['id'] === $classId) {
+            $selectedClassExists = true;
+            break;
+        }
+    }
+    $extracurricularStudents = [];
+    if ($selectedActivity !== null && $selectedClassExists) {
+        $studentStatement = $pdo->prepare(
+            'SELECT s.id, s.nis, s.full_name, d.extracurricular, d.is_validated,
+                    r.id AS report_id
+             FROM students s
+             LEFT JOIN report_details d ON d.student_id=s.id AND d.academic_period=:detail_period
+             LEFT JOIN report_cards r ON r.student_id=s.id AND r.academic_period=:report_period
+             WHERE s.class_id=:class_id AND s.status=\'active\'
+             ORDER BY s.full_name'
+        );
+        $studentStatement->execute([
+            'detail_period' => $period,
+            'report_period' => $period,
+            'class_id' => $classId,
+        ]);
+        $extracurricularStudents = $studentStatement->fetchAll();
+        $activityPattern = '/^' . preg_quote((string) $selectedActivity['activity_name'], '/') . '\s*[:=(]\s*(Sangat Baik|Baik|Cukup|Kurang)\s*\)?$/iu';
+        foreach ($extracurricularStudents as &$student) {
+            $student['activity_grade'] = '';
+            $items = preg_split('/[;,\r\n]+/', (string) ($student['extracurricular'] ?? ''));
+            foreach (is_array($items) ? $items : [] as $item) {
+                if (preg_match($activityPattern, trim($item), $match) === 1) {
+                    $student['activity_grade'] = ucwords(mb_strtolower($match[1]));
+                    break;
+                }
+            }
+        }
+        unset($student);
+    }
+    ?>
+    <div class="page-heading"><div><h2>Nilai Ekstrakurikuler</h2><p>Isi nilai kegiatan yang Anda bina. Nilai akan diteruskan kepada wali kelas untuk divalidasi sebelum operator menerbitkan rapor.</p></div></div>
+    <section class="panel">
+        <form method="get" class="toolbar">
+            <input type="hidden" name="tab" value="extracurricular">
+            <label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label>
+            <label>Kegiatan<select name="activity_id"><?php foreach ($teacherActivities as $activity): ?><option value="<?= (int) $activity['id'] ?>" <?= (int) $activity['id'] === $activityId ? 'selected' : '' ?>><?= e($activity['activity_name']) ?></option><?php endforeach; ?></select></label>
+            <label>Kelas<select name="class_id"><?php foreach ($classList as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label>
+            <button class="button outline">Tampilkan</button>
+        </form>
+        <?php if ($teacherActivities === []): ?>
+            <div class="notice">Belum ada kegiatan yang ditugaskan kepada Anda untuk periode ini. Hubungi operator untuk mengatur pembina di menu Ekstrakurikuler.</div>
+        <?php elseif (!$selectedClassExists): ?>
+            <div class="notice">Belum ada kelas yang dapat dipilih.</div>
+        <?php elseif ($selectedActivity === null): ?>
+            <div class="notice">Pilih kegiatan yang ditugaskan kepada Anda.</div>
+        <?php else: ?>
+            <div class="notice">Nilai yang disimpan akan masuk ke data rapor. Jika wali kelas sudah memvalidasi, perubahan ini meminta validasi ulang. Pilih “Belum mengikuti” untuk siswa yang tidak mengikuti kegiatan.</div>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="action" value="save_extracurricular_grades">
+                <input type="hidden" name="return_tab" value="extracurricular">
+                <input type="hidden" name="class_id" value="<?= $classId ?>">
+                <input type="hidden" name="activity_id" value="<?= (int) $selectedActivity['id'] ?>">
+                <input type="hidden" name="academic_period" value="<?= e($period) ?>">
+                <div class="table-wrap"><table>
+                    <thead><tr><th>NIS</th><th>NAMA SISWA</th><th>NILAI KEGIATAN</th><th>STATUS</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($extracurricularStudents as $student): ?>
+                        <tr>
+                            <td><?= e($student['nis']) ?></td>
+                            <td class="name-cell"><?= e($student['full_name']) ?></td>
+                            <td><select name="students[<?= (int) $student['id'] ?>]" aria-label="Nilai ekstrakurikuler <?= e($student['full_name']) ?>" <?= $student['report_id'] ? 'disabled' : '' ?>>
+                                <option value="">Belum mengikuti</option>
+                                <?php foreach (['Sangat Baik', 'Baik', 'Cukup', 'Kurang'] as $grade): ?><option value="<?= e($grade) ?>" <?= $student['activity_grade'] === $grade ? 'selected' : '' ?>><?= e($grade) ?></option><?php endforeach; ?>
+                            </select></td>
+                            <td><?php if ($student['report_id']): ?><span class="badge gray">Terkunci</span><?php elseif ($student['activity_grade'] === ''): ?><span class="badge gray">Belum diisi</span><?php elseif ((int) ($student['is_validated'] ?? 0) === 1): ?><span class="badge green">Sudah divalidasi wali</span><?php else: ?><span class="badge amber">Menunggu validasi wali</span><?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if ($extracurricularStudents === []): ?><tr><td colspan="4" class="empty-state">Tidak ada siswa aktif di kelas ini.</td></tr><?php endif; ?>
+                    </tbody>
+                </table></div>
+                <div class="form-actions"><button class="button primary" <?= $extracurricularStudents === [] || count(array_filter($extracurricularStudents, static function (array $student): bool { return $student['report_id'] !== null; })) > 0 ? 'disabled' : '' ?>>Simpan &amp; kirim ke wali kelas</button></div>
+            </form>
+        <?php endif; ?>
+    </section>
 <?php endif; ?>
 <?php render_footer(); ?>

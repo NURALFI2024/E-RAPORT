@@ -3,7 +3,6 @@ declare(strict_types=1);
 require __DIR__ . '/../config/database.php';
 require __DIR__ . '/../includes/layout.php';
 require __DIR__ . '/../includes/rapor.php';
-require __DIR__ . '/../includes/backup.php';
 require_once __DIR__ . '/../includes/curriculum.php';
 require_once __DIR__ . '/../includes/subjects.php';
 require_once __DIR__ . '/../includes/teacher_profiles.php';
@@ -114,7 +113,7 @@ $validTabs = [
     'dashboard', 'profile', 'students', 'student-promotion', 'student-transfer', 'student-history', 'student-alumni',
     'staff', 'teaching', 'classes', 'subjects', 'lembaga-settings', 'activities', 'reports',
     'report-extracurricular', 'report-send', 'report-kkm', 'report-settings', 'report-average', 'report-status',
-    'report-print', 'accounts', 'backup',
+    'report-print', 'accounts',
 ];
 if (!in_array($tab, $validTabs, true)) {
     $tab = 'dashboard';
@@ -956,12 +955,12 @@ $graduateRows
             $className = strtoupper(trim((string) ($_POST['class_name'] ?? '')));
             $grade = (int) ($_POST['grade_level'] ?? 0);
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade])
                 || !preg_match('/^' . $gradePrefixes[$grade] . '-[A-Z0-9]{1,10}$/D', $className)
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)) {
                 flash('Gunakan format kelas sesuai jenjang, misalnya VII-D, VIII-D, atau IX-D.', 'error');
                 break;
@@ -988,12 +987,12 @@ $graduateRows
             $firstSection = strtoupper(trim((string) ($_POST['first_section'] ?? '')));
             $lastSection = strtoupper(trim((string) ($_POST['last_section'] ?? '')));
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade]) || !preg_match('/^[A-Z]$/D', $firstSection)
                 || !preg_match('/^[A-Z]$/D', $lastSection) || $firstSection > $lastSection
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)) {
                 flash('Periksa jenjang, rentang rombel A–Z, jurusan, jenis, dan kurikulum.', 'error');
                 break;
@@ -1022,14 +1021,14 @@ $graduateRows
             $className = strtoupper(trim((string) ($_POST['class_name'] ?? '')));
             $grade = (int) ($_POST['grade_level'] ?? 0);
             $major = trim((string) ($_POST['major'] ?? 'UMUM'));
-            $classType = trim((string) ($_POST['class_type'] ?? 'Paket'));
+            $classType = trim((string) ($_POST['class_type'] ?? 'Reguler'));
             $curriculum = trim((string) ($_POST['curriculum'] ?? $activeCurriculum));
             $teacherInput = $_POST['teacher_id'] ?? null;
             $teacherId = $teacherInput === null ? null : filter_var($teacherInput, FILTER_VALIDATE_INT);
             $gradePrefixes = [7 => 'VII', 8 => 'VIII', 9 => 'IX'];
             if (!isset($gradePrefixes[$grade])
                 || !preg_match('/^' . $gradePrefixes[$grade] . '-[A-Z0-9]{1,10}$/D', $className)
-                || $major === '' || mb_strlen($major) > 100 || $classType === '' || mb_strlen($classType) > 30
+                || $major === '' || mb_strlen($major) > 100 || $classType !== 'Reguler'
                 || !in_array($curriculum, curriculum_options(), true)
                 || $teacherId === false || $teacherId !== null && $teacherId < 0) {
                 flash('Periksa nama kelas, jenjang, jurusan, jenis, dan kurikulum.', 'error');
@@ -1072,6 +1071,52 @@ $graduateRows
             sync_class_subjects($pdo, $classId);
             $pdo->commit();
             flash($statement->rowCount() > 0 ? 'Data kelas berhasil diperbarui.' : 'Data kelas tidak berubah.');
+            break;
+
+        case 'delete_class':
+            $classId = filter_var($_POST['class_id'] ?? null, FILTER_VALIDATE_INT);
+            if ($classId === false || $classId === null || $classId < 1) {
+                flash('Pilih kelas yang valid.', 'error');
+                break;
+            }
+            $pdo->beginTransaction();
+            $statement = $pdo->prepare('SELECT id FROM classes WHERE id = :id FOR UPDATE');
+            $statement->execute(['id' => $classId]);
+            if (!$statement->fetchColumn()) {
+                $pdo->rollBack();
+                flash('Data kelas tidak ditemukan.', 'error');
+                break;
+            }
+            $statement = $pdo->prepare(
+                'SELECT
+                    (SELECT COUNT(*) FROM students WHERE class_id = :student_class) +
+                    (SELECT COUNT(*) FROM teaching_assignments WHERE class_id = :assignment_class) +
+                    (SELECT COUNT(*) FROM p5_projects WHERE class_id = :project_class) +
+                    (SELECT COUNT(*) FROM report_cards WHERE class_id = :report_class) +
+                    (SELECT COUNT(*) FROM activity_assignments WHERE class_id = :activity_class) +
+                    (SELECT COUNT(*) FROM class_coordinators WHERE class_id = :coordinator_class) +
+                    (SELECT COUNT(*) FROM student_movements
+                     WHERE from_class_id = :movement_from_class OR to_class_id = :movement_to_class)'
+            );
+            $statement->execute([
+                'student_class' => $classId,
+                'assignment_class' => $classId,
+                'project_class' => $classId,
+                'report_class' => $classId,
+                'activity_class' => $classId,
+                'coordinator_class' => $classId,
+                'movement_from_class' => $classId,
+                'movement_to_class' => $classId,
+            ]);
+            if ((int) $statement->fetchColumn() > 0) {
+                $pdo->rollBack();
+                flash('Kelas tidak dapat dihapus karena masih memiliki siswa, penugasan, atau riwayat akademik.', 'error');
+                break;
+            }
+            $statement = $pdo->prepare('DELETE FROM classes WHERE id = :id');
+            $statement->execute(['id' => $classId]);
+            $pdo->commit();
+            flash('Data kelas berhasil dihapus.');
             break;
 
         case 'create_period':
@@ -1970,70 +2015,6 @@ $settings
             }
             flash($message);
             break;
-        case 'download_backup':
-            $backup = create_rdm_backup($pdo);
-            header('Content-Type: application/json; charset=utf-8');
-            header('Content-Disposition: attachment; filename="rdm-backup-' . date('Ymd-His') . '.json"');
-            echo json_encode($backup, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-            exit;
-        case 'restore_backup':
-            if (($_POST['confirm_restore'] ?? '') !== 'RESTORE') {
-                flash('Ketik RESTORE untuk mengonfirmasi penggantian seluruh data aplikasi.', 'error');
-                break;
-            }
-            $file = $_FILES['backup_file'] ?? null;
-            if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
-                || !is_string($file['tmp_name'] ?? null) || (int) ($file['size'] ?? 0) > 20 * 1024 * 1024) {
-                flash('Pilih file backup JSON yang valid dengan ukuran maksimal 20 MB.', 'error');
-                break;
-            }
-            $contents = file_get_contents($file['tmp_name']);
-            if ($contents === false) {
-                flash('File backup tidak dapat dibaca.', 'error');
-                break;
-            }
-            try {
-                $backup = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
-                if (!is_array($backup) || !is_array($backup['tables']['users'] ?? null)) {
-                    throw new InvalidArgumentException('Data akun pada file backup tidak ditemukan.');
-                }
-                $backupOperator = null;
-                $__whileItems_15 = (
-$backup['tables']['users']
-                );
-                $__whileKeys_15 = array_keys($__whileItems_15);
-                $__whileIndex_15 = 0;
-                while ($__whileIndex_15 < count($__whileKeys_15)) {
-                    $__whileKey_15 = $__whileKeys_15[$__whileIndex_15];
-                    $backupUser = $__whileItems_15[$__whileKey_15];
-                    ++$__whileIndex_15;
-                    if (is_array($backupUser) && (int) ($backupUser['id'] ?? 0) === (int) $user['id']
-                        && ($backupUser['username'] ?? '') === $user['username']
-                        && ($backupUser['role'] ?? '') === 'operator' && (int) ($backupUser['is_active'] ?? 0) === 1) {
-                        $backupOperator = $backupUser;
-                        break;
-                    }
-                }
-                if ($backupOperator === null) {
-                    throw new InvalidArgumentException('Backup harus memuat akun operator aktif yang sedang digunakan.');
-                }
-                restore_rdm_backup($pdo, $backup);
-            } catch (JsonException | InvalidArgumentException $exception) {
-                flash('Restore tidak dilakukan: ' . $exception->getMessage(), 'error');
-                break;
-            } catch (PDOException $exception) {
-                error_log('RDM backup restore failed: ' . $exception->getMessage());
-                flash('Restore gagal dan perubahan sudah dibatalkan. Periksa file backup dan skema database.', 'error');
-                break;
-            }
-            $_SESSION['user'] = [
-                'id' => (int) $backupOperator['id'],
-                'username' => (string) $backupOperator['username'],
-                'role' => 'operator',
-                'full_name' => (string) $backupOperator['full_name'],
-            ];
-            flash('Backup berhasil dipulihkan.');
-            break;
         default:
             flash('Perintah tidak dikenali. Muat ulang halaman dan coba kembali.', 'error');
             break;
@@ -2222,7 +2203,6 @@ $titleMap = [
     'report-status' => 'Status Nilai',
     'report-print' => 'Cetak Rapor',
     'accounts' => 'Admin Aplikasi',
-    'backup' => 'Backup Restore',
 ];
 $title = $titleMap[$tab];
 render_header($title, $tab, $user);
@@ -2352,23 +2332,6 @@ while ($__whileIndex_18 < count($__whileKeys_18)) :
         </tr><?php endwhile; ?>
         </tbody></table></div>
     </section>
-<?php elseif ($tab === 'backup'): ?>
-    <div class="page-heading"><div><h2>Backup Restore</h2><p>Cadangkan atau pulihkan data aplikasi.</p></div></div>
-    <div class="grid-2">
-        <section class="panel"><div class="panel-head"><div><h3>Buat backup</h3><p>Unduh data aplikasi dalam format JSON.</p></div></div>
-            <p class="muted">File mencakup data akun, siswa, kelas, nilai, dan rapor. Simpan file dengan aman karena memuat data pribadi dan hash kata sandi.</p>
-            <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="download_backup"><input type="hidden" name="return_tab" value="backup"><button class="button primary">Unduh backup</button></form>
-        </section>
-        <section class="panel"><div class="panel-head"><div><h3>Pulihkan backup</h3><p>Restore akan mengganti seluruh data aplikasi saat ini.</p></div></div>
-            <div class="alert error">Pastikan membuat backup terlebih dahulu. File harus berasal dari aplikasi RDM dengan struktur database yang sama. Proses ini hanya dapat dilakukan oleh operator yang juga tersimpan aktif di dalam backup.</div>
-            <form method="post" enctype="multipart/form-data" class="form-stack">
-                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="restore_backup"><input type="hidden" name="return_tab" value="backup">
-                <label>File backup JSON<input type="file" name="backup_file" accept="application/json,.json" required></label>
-                <label>Ketik RESTORE untuk konfirmasi<input name="confirm_restore" autocomplete="off" required></label>
-                <button class="button danger">Pulihkan dan ganti data</button>
-            </form>
-        </section>
-    </div>
 <?php elseif ($tab === 'students'): ?>
     <?php
     $studentGradeFilter = (string) ($_GET['grade_level'] ?? 'all');
@@ -4483,7 +4446,16 @@ while ($__whileIndex_74 < count($__whileKeys_74)) :
                             <td><?= e($class['major']) ?></td>
                             <td><?= e($class['class_type']) ?></td>
                             <td><?= e($curriculumLabel) ?></td>
-                            <td><a class="button class-edit-button" href="index.php?tab=classes&amp;edit_class_id=<?= (int) $class['id'] ?>">✎ Edit</a></td>
+                            <td><div class="class-row-actions">
+                                <a class="button class-edit-button" href="index.php?tab=classes&amp;edit_class_id=<?= (int) $class['id'] ?>">✎ Edit</a>
+                                <form method="post" onsubmit="return confirm('Hapus kelas ini? Kelas dengan siswa atau riwayat akademik tidak dapat dihapus.')">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="delete_class">
+                                    <input type="hidden" name="return_tab" value="classes">
+                                    <input type="hidden" name="class_id" value="<?= (int) $class['id'] ?>">
+                                    <button type="submit" class="class-delete-button">Hapus</button>
+                                </form>
+                            </div></td>
                         </tr>
                     <?php endwhile; ?>
                     <tr class="class-empty-row" id="class-empty-row" hidden><td colspan="9">Tidak ada data kelas.</td></tr>
@@ -4519,7 +4491,7 @@ while ($__whileIndex_75 < count($__whileKeys_75)) :
     $gradeLabel = $__whileItems_75[$gradeValue];
     ++$__whileIndex_75; ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
-                <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
+                <label>Jenis<select name="class_type"><option value="Reguler">Reguler</option></select></label>
                 <label>Kurikulum<select name="curriculum"><?php $__whileItems_76 = (
 curriculum_options()
 );
@@ -4552,7 +4524,7 @@ while ($__whileIndex_77 < count($__whileKeys_77)) :
                 <label>Rombel pertama<input name="first_section" maxlength="1" pattern="[A-Za-z]" placeholder="A" required></label>
                 <label>Rombel terakhir<input name="last_section" maxlength="1" pattern="[A-Za-z]" placeholder="D" required></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
-                <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
+                <label>Jenis<select name="class_type"><option value="Reguler">Reguler</option></select></label>
                 <label>Kurikulum<select name="curriculum"><?php $__whileItems_78 = (
 curriculum_options()
 );
@@ -4594,7 +4566,7 @@ while ($__whileIndex_80 < count($__whileKeys_80)) :
     $teacher = $__whileItems_80[$__whileKey_80];
     ++$__whileIndex_80; ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) $classToEdit['homeroom_id'] === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endwhile; ?></select></label>
                     <label>Jurusan<input name="major" maxlength="100" required value="<?= e($classToEdit['major']) ?>"></label>
-                    <label>Jenis<select name="class_type"><option <?= $classToEdit['class_type'] === 'Paket' ? 'selected' : '' ?>>Paket</option><option <?= $classToEdit['class_type'] === 'Reguler' ? 'selected' : '' ?>>Reguler</option><option <?= $classToEdit['class_type'] === 'Unggulan' ? 'selected' : '' ?>>Unggulan</option></select></label>
+                    <label>Jenis<select name="class_type"><option value="Reguler" selected>Reguler</option></select></label>
                     <label>Kurikulum<select name="curriculum"><?php $__whileItems_81 = (
 curriculum_options()
 );

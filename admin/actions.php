@@ -1786,6 +1786,26 @@ function handle_admin_post(PDO $pdo, array $user, string $tab, array $validTabs,
             flash($message);
             break;
 
+        case 'cancel_report_publication':
+            $classId = (int) ($_POST['class_id'] ?? 0);
+            $period = trim((string) ($_POST['academic_period'] ?? ''));
+            if ($classId < 1 || !in_array($period, academic_periods(), true)) {
+                flash('Kelas atau periode akademik tidak valid.', 'error');
+                break;
+            }
+            $statement = $pdo->prepare(
+                'DELETE r FROM report_cards r
+                 JOIN students s ON s.id = r.student_id
+                 WHERE s.class_id = :class_id AND r.academic_period = :period'
+            );
+            $statement->execute(['class_id' => $classId, 'period' => $period]);
+            if ($statement->rowCount() === 0) {
+                flash('Tidak ada rapor terbit yang dapat dibatalkan untuk kelas dan periode ini.', 'error');
+                break;
+            }
+            flash($statement->rowCount() . ' rapor berhasil dibatalkan penerbitannya dan dibuka kembali.');
+            break;
+
         case 'issue_reports_all':
             $period = trim((string) ($_POST['academic_period'] ?? ''));
             if (!in_array($period, academic_periods(), true)) {
@@ -1874,6 +1894,16 @@ function handle_admin_post(PDO $pdo, array $user, string $tab, array $validTabs,
         $returnGrade = (string) ($_POST['return_grade_level'] ?? 'all');
         if (in_array($returnGrade, ['all', '7', '8', '9'], true)) {
             $redirectUrl .= '&grade_level=' . rawurlencode($returnGrade);
+        }
+    }
+    if ($returnTab === 'report-send') {
+        $returnReportClassId = (int) ($_POST['return_class_id'] ?? 0);
+        $returnReportPeriod = (string) ($_POST['return_period'] ?? '');
+        if ($returnReportClassId > 0) {
+            $redirectUrl .= '&class_id=' . $returnReportClassId;
+        }
+        if (in_array($returnReportPeriod, academic_periods(), true)) {
+            $redirectUrl .= '&period=' . rawurlencode($returnReportPeriod);
         }
     }
     redirect($redirectUrl);

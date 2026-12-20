@@ -286,6 +286,9 @@ tr:last-child td{border-bottom:0}
 .class-data-table tbody tr:not([hidden]){background:#f1f2f4}
 .class-data-table tbody tr:hover{background:#e8ebee}
 .class-data-table .class-edit-button{min-height:24px;padding:4px 7px;border-radius:2px;background:#27ae60;color:#fff;font-size:9px}
+.class-row-actions{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.class-row-actions form{display:inline-flex;margin:0}
+.class-data-table .class-delete-button{min-height:24px;padding:4px 7px;border:0;border-radius:2px;background:#b54747;color:#fff;font-size:9px;cursor:pointer}
 .class-data-table .class-empty-row td{text-align:center;padding:18px;color:#77818e}
 .class-table-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;color:#66717e;font-size:9px}
 .coordinator-panel{padding:14px;border:1px solid #dfe4e8;border-radius:2px}

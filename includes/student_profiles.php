@@ -66,13 +66,11 @@ function delete_student_photo(?string $photoPath): void
     }
 }
 
-function student_photo_url(?string $photoPath, string $gender): string
+function student_photo_url(?string $photoPath): ?string
 {
-    if ($photoPath !== null && preg_match('~^student-photos/[a-f0-9]{32}\.(jpg|png|webp)$~D', $photoPath)) {
-        return '../assets/' . $photoPath;
+    if ($photoPath === null || !preg_match('~^student-photos/[a-f0-9]{32}\.(jpg|png|webp)$~D', $photoPath)) {
+        return null;
     }
 
-    return $gender === 'P'
-        ? '../assets/student-photos/SISWA%20PR.jpeg'
-        : '../assets/student-photos/SISWA%20LK.jpeg';
+    return '../assets/' . $photoPath;
 }

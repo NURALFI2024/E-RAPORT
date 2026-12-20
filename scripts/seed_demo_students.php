@@ -75,7 +75,16 @@ try {
         'INSERT INTO classes (class_name, grade_level) VALUES (:class_name, :grade_level)'
     );
     $classIds = [];
-    foreach ($rosters as $className => $roster) {
+    $__whileItems_0 = (
+$rosters
+    );
+    $__whileKeys_0 = array_keys($__whileItems_0);
+    $__whileIndex_0 = 0;
+    while ($__whileIndex_0 < count($__whileKeys_0)) {
+        $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+        $className = $__whileKey_0;
+        $roster = $__whileItems_0[$className];
+        ++$__whileIndex_0;
         $findClass->execute(['class_name' => $className]);
         $classId = $findClass->fetchColumn();
         if ($classId === false) {
@@ -104,7 +113,15 @@ try {
     );
     $deleteStudent = $pdo->prepare('DELETE FROM students WHERE id = :id');
     $deleteUser = $pdo->prepare('DELETE FROM users WHERE id = :id AND role = \'siswa\'');
-    foreach ($legacyStudents as $student) {
+    $__whileItems_1 = (
+$legacyStudents
+    );
+    $__whileKeys_1 = array_keys($__whileItems_1);
+    $__whileIndex_1 = 0;
+    while ($__whileIndex_1 < count($__whileKeys_1)) {
+        $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+        $student = $__whileItems_1[$__whileKey_1];
+        ++$__whileIndex_1;
         $studentId = (int) $student['id'];
         $checkHistory->execute([
             'grade_student' => $studentId,
@@ -140,13 +157,31 @@ try {
     $addedCount = 0;
     $classCounts = [];
 
-    foreach ($rosters as $className => $roster) {
+    $__whileItems_2 = (
+$rosters
+    );
+    $__whileKeys_2 = array_keys($__whileItems_2);
+    $__whileIndex_2 = 0;
+    while ($__whileIndex_2 < count($__whileKeys_2)) {
+        $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+        $className = $__whileKey_2;
+        $roster = $__whileItems_2[$className];
+        ++$__whileIndex_2;
         $classPosition = array_search($className, array_keys($rosters), true);
         $classId = $classIds[$className];
         $getCount->execute(['class_id' => $classId]);
         $studentCount = (int) $getCount->fetchColumn();
 
-        foreach ($roster as $slot => [$name, $gender, $birthPlace, $birthDate]) {
+        $__whileItems_3 = (
+$roster
+        );
+        $__whileKeys_3 = array_keys($__whileItems_3);
+        $__whileIndex_3 = 0;
+        while ($__whileIndex_3 < count($__whileKeys_3)) {
+            $__whileKey_3 = $__whileKeys_3[$__whileIndex_3];
+            $slot = $__whileKey_3;
+            [$name, $gender, $birthPlace, $birthDate] = $__whileItems_3[$slot];
+            ++$__whileIndex_3;
             if ($studentCount >= 4) {
                 break;
             }
@@ -193,7 +228,16 @@ try {
     echo 'Siswa contoh baru ditambahkan: ' . $addedCount . PHP_EOL;
     echo 'Setiap rombel VII-A sampai IX-C memiliki minimal 4 siswa.' . PHP_EOL;
     echo 'Akun contoh menggunakan kata sandi: ContohRdm123!' . PHP_EOL;
-    foreach ($classCounts as $className => $studentCount) {
+    $__whileItems_4 = (
+$classCounts
+    );
+    $__whileKeys_4 = array_keys($__whileItems_4);
+    $__whileIndex_4 = 0;
+    while ($__whileIndex_4 < count($__whileKeys_4)) {
+        $__whileKey_4 = $__whileKeys_4[$__whileIndex_4];
+        $className = $__whileKey_4;
+        $studentCount = $__whileItems_4[$className];
+        ++$__whileIndex_4;
         echo $className . ': ' . $studentCount . PHP_EOL;
     }
 } catch (Throwable $exception) {

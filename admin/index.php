@@ -45,7 +45,15 @@ function publish_eligible_reports(PDO $pdo, string $period, int $operatorId, ?in
     $statement->execute($parameters);
     $eligible = [];
     $blocked = 0;
-    foreach ($statement->fetchAll() as $row) {
+    $__whileItems_0 = (
+$statement->fetchAll()
+    );
+    $__whileKeys_0 = array_keys($__whileItems_0);
+    $__whileIndex_0 = 0;
+    while ($__whileIndex_0 < count($__whileKeys_0)) {
+        $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+        $row = $__whileItems_0[$__whileKey_0];
+        ++$__whileIndex_0;
         if ((int) $row['expected'] > 0
             && (int) $row['expected'] === (int) $row['completed']
             && (int) $row['details_validated'] === 1) {
@@ -66,7 +74,15 @@ function publish_eligible_reports(PDO $pdo, string $period, int $operatorId, ?in
     );
     $pdo->beginTransaction();
     try {
-        foreach ($eligible as $eligibleStudent) {
+        $__whileItems_1 = (
+$eligible
+        );
+        $__whileKeys_1 = array_keys($__whileItems_1);
+        $__whileIndex_1 = 0;
+        while ($__whileIndex_1 < count($__whileKeys_1)) {
+            $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+            $eligibleStudent = $__whileItems_1[$__whileKey_1];
+            ++$__whileIndex_1;
             $insert->execute([
                 'student_id' => $eligibleStudent['student_id'],
                 'class_id' => $eligibleStudent['class_id'],
@@ -194,7 +210,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $importError = 'Baris ' . $rowNumber . ' tidak dapat dibaca.';
                     break;
                 }
-                foreach ($row as $key => $value) {
+                $__whileItems_2 = (
+$row
+                );
+                $__whileKeys_2 = array_keys($__whileItems_2);
+                $__whileIndex_2 = 0;
+                while ($__whileIndex_2 < count($__whileKeys_2)) {
+                    $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+                    $key = $__whileKey_2;
+                    $value = $__whileItems_2[$key];
+                    ++$__whileIndex_2;
                     if ($key !== 'kata_sandi_awal') {
                         $row[$key] = trim($value);
                     }
@@ -277,7 +302,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'headmaster_employee_number' => 30,
             ];
             $invalidLength = false;
-            foreach ($limits as $field => $limit) {
+            $__whileItems_3 = (
+$limits
+            );
+            $__whileKeys_3 = array_keys($__whileItems_3);
+            $__whileIndex_3 = 0;
+            while ($__whileIndex_3 < count($__whileKeys_3)) {
+                $__whileKey_3 = $__whileKeys_3[$__whileIndex_3];
+                $field = $__whileKey_3;
+                $limit = $__whileItems_3[$field];
+                ++$__whileIndex_3;
                 if (mb_strlen($profile[$field]) > $limit) {
                     $invalidLength = true;
                     break;
@@ -553,7 +587,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $ids = [];
             $validStudentIds = true;
-            foreach ($studentIds as $rawId) {
+            $__whileItems_4 = (
+$studentIds
+            );
+            $__whileKeys_4 = array_keys($__whileItems_4);
+            $__whileIndex_4 = 0;
+            while ($__whileIndex_4 < count($__whileKeys_4)) {
+                $__whileKey_4 = $__whileKeys_4[$__whileIndex_4];
+                $rawId = $__whileItems_4[$__whileKey_4];
+                ++$__whileIndex_4;
                 $studentId = is_scalar($rawId) ? filter_var((string) $rawId, FILTER_VALIDATE_INT) : false;
                 if ($studentId === false || $studentId < 1) {
                     $validStudentIds = false;
@@ -573,7 +615,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    AND s.status = \'active\''
             );
             $rows = [];
-            foreach ($ids as $id) {
+            $__whileItems_5 = (
+$ids
+            );
+            $__whileKeys_5 = array_keys($__whileItems_5);
+            $__whileIndex_5 = 0;
+            while ($__whileIndex_5 < count($__whileKeys_5)) {
+                $__whileKey_5 = $__whileKeys_5[$__whileIndex_5];
+                $id = $__whileItems_5[$__whileKey_5];
+                ++$__whileIndex_5;
                 $studentQuery->execute(['student_id' => $id, 'source_class_id' => $sourceClassId]);
                 $studentRow = $studentQuery->fetch();
                 if (!$studentRow || (int) $studentRow['class_id'] === $destinationId) {
@@ -597,7 +647,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (student_id, movement_type, from_class_id, to_class_id, academic_period, note, changed_by)
                  VALUES (:student_id, :movement_type, :from_class_id, :to_class_id, :period, :note, :operator_id)'
             );
-            foreach ($rows as $studentRow) {
+            $__whileItems_6 = (
+$rows
+            );
+            $__whileKeys_6 = array_keys($__whileItems_6);
+            $__whileIndex_6 = 0;
+            while ($__whileIndex_6 < count($__whileKeys_6)) {
+                $__whileKey_6 = $__whileKeys_6[$__whileIndex_6];
+                $studentRow = $__whileItems_6[$__whileKey_6];
+                ++$__whileIndex_6;
                 $moveStatement->execute(['class_id' => $destinationId, 'student_id' => $studentRow['id']]);
                 $historyStatement->execute([
                     'student_id' => $studentRow['id'],
@@ -632,7 +690,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $ids = [];
             $validStudentIds = true;
-            foreach ($studentIds as $rawId) {
+            $__whileItems_7 = (
+$studentIds
+            );
+            $__whileKeys_7 = array_keys($__whileItems_7);
+            $__whileIndex_7 = 0;
+            while ($__whileIndex_7 < count($__whileKeys_7)) {
+                $__whileKey_7 = $__whileKeys_7[$__whileIndex_7];
+                $rawId = $__whileItems_7[$__whileKey_7];
+                ++$__whileIndex_7;
                 $studentId = is_scalar($rawId) ? filter_var((string) $rawId, FILTER_VALIDATE_INT) : false;
                 if ($studentId === false || $studentId < 1) {
                     $validStudentIds = false;
@@ -652,7 +718,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $pdo->beginTransaction();
             $graduateRows = [];
-            foreach ($ids as $id) {
+            $__whileItems_8 = (
+$ids
+            );
+            $__whileKeys_8 = array_keys($__whileItems_8);
+            $__whileIndex_8 = 0;
+            while ($__whileIndex_8 < count($__whileKeys_8)) {
+                $__whileKey_8 = $__whileKeys_8[$__whileIndex_8];
+                $id = $__whileItems_8[$__whileKey_8];
+                ++$__whileIndex_8;
                 $graduateQuery->execute(['student_id' => $id]);
                 $studentRow = $graduateQuery->fetch();
                 if (!$studentRow || ($sourceClassId > 0 && (int) $studentRow['class_id'] !== $sourceClassId)) {
@@ -673,7 +747,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (student_id, movement_type, from_class_id, to_class_id, academic_period, note, changed_by)
                  VALUES (:student_id, \'graduation\', :from_class_id, NULL, :period, :note, :operator_id)'
             );
-            foreach ($graduateRows as $studentRow) {
+            $__whileItems_9 = (
+$graduateRows
+            );
+            $__whileKeys_9 = array_keys($__whileItems_9);
+            $__whileIndex_9 = 0;
+            while ($__whileIndex_9 < count($__whileKeys_9)) {
+                $__whileKey_9 = $__whileKeys_9[$__whileIndex_9];
+                $studentRow = $__whileItems_9[$__whileKey_9];
+                ++$__whileIndex_9;
                 $graduateStatement->execute([
                     'graduation_year' => $graduationYear,
                     'student_id' => $studentRow['id'],
@@ -1234,7 +1316,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$subjectIds[$position], $subjectIds[$nextPosition]] = [$subjectIds[$nextPosition], $subjectIds[$position]];
             $pdo->beginTransaction();
             $updateOrder = $pdo->prepare('UPDATE subjects SET sort_order = :sort_order WHERE id = :id');
-            foreach ($subjectIds as $index => $orderedSubjectId) {
+            $__whileItems_10 = (
+$subjectIds
+            );
+            $__whileKeys_10 = array_keys($__whileItems_10);
+            $__whileIndex_10 = 0;
+            while ($__whileIndex_10 < count($__whileKeys_10)) {
+                $__whileKey_10 = $__whileKeys_10[$__whileIndex_10];
+                $index = $__whileKey_10;
+                $orderedSubjectId = $__whileItems_10[$index];
+                ++$__whileIndex_10;
                 $updateOrder->execute(['sort_order' => $index + 1, 'id' => $orderedSubjectId]);
             }
             $pdo->commit();
@@ -1368,7 +1459,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $copiedCount = 0;
             $skippedCount = 0;
             $pdo->beginTransaction();
-            foreach ($sourceAssignments as $sourceAssignment) {
+            $__whileItems_11 = (
+$sourceAssignments
+            );
+            $__whileKeys_11 = array_keys($__whileItems_11);
+            $__whileIndex_11 = 0;
+            while ($__whileIndex_11 < count($__whileKeys_11)) {
+                $__whileKey_11 = $__whileKeys_11[$__whileIndex_11];
+                $sourceAssignment = $__whileItems_11[$__whileKey_11];
+                ++$__whileIndex_11;
                 if (!in_array($sourceAssignment['role'], ['guru', 'wali'], true)
                     || (int) $sourceAssignment['is_active'] !== 1) {
                     $skippedCount++;
@@ -1702,7 +1801,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  ON DUPLICATE KEY UPDATE kkm = VALUES(kkm)'
             );
             $validValues = [];
-            foreach ($kkmValues as $subjectId => $rawKkm) {
+            $__whileItems_12 = (
+$kkmValues
+            );
+            $__whileKeys_12 = array_keys($__whileItems_12);
+            $__whileIndex_12 = 0;
+            while ($__whileIndex_12 < count($__whileKeys_12)) {
+                $__whileKey_12 = $__whileKeys_12[$__whileIndex_12];
+                $subjectId = $__whileKey_12;
+                $rawKkm = $__whileItems_12[$subjectId];
+                ++$__whileIndex_12;
                 $subjectId = (int) $subjectId;
                 if (!is_scalar($rawKkm)) {
                     flash('Semua KKM wajib berupa angka dari 0 sampai 100.', 'error');
@@ -1726,7 +1834,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             }
             $pdo->beginTransaction();
-            foreach ($validValues as $subjectId => $kkm) {
+            $__whileItems_13 = (
+$validValues
+            );
+            $__whileKeys_13 = array_keys($__whileItems_13);
+            $__whileIndex_13 = 0;
+            while ($__whileIndex_13 < count($__whileKeys_13)) {
+                $__whileKey_13 = $__whileKeys_13[$__whileIndex_13];
+                $subjectId = $__whileKey_13;
+                $kkm = $__whileItems_13[$subjectId];
+                ++$__whileIndex_13;
                 $saveKkm->execute([
                     'class_id' => $classId,
                     'subject_id' => $subjectId,
@@ -1800,7 +1917,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('Periksa panjang isian dan format tanggal cetak (YYYY-MM-DD).', 'error');
                 break;
             }
-            foreach ($settings as $key => $value) {
+            $__whileItems_14 = (
+$settings
+            );
+            $__whileKeys_14 = array_keys($__whileItems_14);
+            $__whileIndex_14 = 0;
+            while ($__whileIndex_14 < count($__whileKeys_14)) {
+                $__whileKey_14 = $__whileKeys_14[$__whileIndex_14];
+                $key = $__whileKey_14;
+                $value = $__whileItems_14[$key];
+                ++$__whileIndex_14;
                 save_app_setting($key, $value);
             }
             save_app_setting('report_print_date', $printDate);
@@ -1872,7 +1998,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new InvalidArgumentException('Data akun pada file backup tidak ditemukan.');
                 }
                 $backupOperator = null;
-                foreach ($backup['tables']['users'] as $backupUser) {
+                $__whileItems_15 = (
+$backup['tables']['users']
+                );
+                $__whileKeys_15 = array_keys($__whileItems_15);
+                $__whileIndex_15 = 0;
+                while ($__whileIndex_15 < count($__whileKeys_15)) {
+                    $__whileKey_15 = $__whileKeys_15[$__whileIndex_15];
+                    $backupUser = $__whileItems_15[$__whileKey_15];
+                    ++$__whileIndex_15;
                     if (is_array($backupUser) && (int) ($backupUser['id'] ?? 0) === (int) $user['id']
                         && ($backupUser['username'] ?? '') === $user['username']
                         && ($backupUser['role'] ?? '') === 'operator' && (int) ($backupUser['is_active'] ?? 0) === 1) {
@@ -1982,7 +2116,15 @@ $periodRows = $pdo->query(
      ORDER BY school_year DESC, FIELD(semester, \'Ganjil\', \'Genap\'), id DESC'
 )->fetchAll();
 $activePeriodRow = null;
-foreach ($periodRows as $periodRow) {
+$__whileItems_16 = (
+$periodRows
+);
+$__whileKeys_16 = array_keys($__whileItems_16);
+$__whileIndex_16 = 0;
+while ($__whileIndex_16 < count($__whileKeys_16)) {
+    $__whileKey_16 = $__whileKeys_16[$__whileIndex_16];
+    $periodRow = $__whileItems_16[$__whileKey_16];
+    ++$__whileIndex_16;
     if ((int) $periodRow['is_active'] === 1) {
         $activePeriodRow = $periodRow;
         break;
@@ -2126,11 +2268,19 @@ render_header($title, $tab, $user);
     <section class="rdm-info"><h3>Info RDM</h3><p>Selamat datang di Rapor Digital Madrasah <?= e($schoolProfile['school_name']) ?>. Gunakan menu di samping untuk mengelola data guru, siswa, kegiatan kokurikuler, dan penerbitan rapor.</p><p>Periode akademik aktif: <b><?= e($activePeriod ?: 'Belum diatur') ?></b>.</p><b>Madrasah Maju, Bermutu, Mendunia</b></section>
     <section class="panel dashboard-section"><div class="panel-head"><div><h3>Aktivitas rapor &amp; nilai</h3><p>Catatan data terbaru yang tersimpan di sistem</p></div></div>
         <div class="table-wrap"><table class="activity-table"><thead><tr><th>USER</th><th>LEVEL</th><th>AKTIVITAS</th><th>WAKTU</th></tr></thead><tbody>
-        <?php foreach ($recentActivities as $activity): ?><tr>
+        <?php $__whileItems_17 = (
+$recentActivities
+);
+$__whileKeys_17 = array_keys($__whileItems_17);
+$__whileIndex_17 = 0;
+while ($__whileIndex_17 < count($__whileKeys_17)) :
+    $__whileKey_17 = $__whileKeys_17[$__whileIndex_17];
+    $activity = $__whileItems_17[$__whileKey_17];
+    ++$__whileIndex_17; ?><tr>
             <td><div class="activity-person"><span class="activity-avatar"><?= e(mb_strtoupper(mb_substr($activity['actor'], 0, 1))) ?></span><?= e($activity['actor']) ?></div></td>
             <td><?= e($activity['actor_role']) ?></td><td><?= e($activity['action_text']) ?></td>
             <td><?= e(date('d M Y H:i', strtotime($activity['occurred_at']))) ?></td>
-        </tr><?php endforeach; ?>
+        </tr><?php endwhile; ?>
         <?php if ($recentActivities === []): ?><tr><td colspan="4" class="empty-state">Belum ada aktivitas rapor atau nilai.</td></tr><?php endif; ?>
         </tbody></table></div>
     </section>
@@ -2186,12 +2336,20 @@ render_header($title, $tab, $user);
     <div class="page-heading"><div><h2>Admin Aplikasi</h2><p>Daftar akun yang terdaftar dan status aksesnya.</p></div></div>
     <section class="panel"><div class="panel-head"><div><h3>Daftar akun</h3><p><?= count($accountRows) ?> akun terdaftar</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>NAMA</th><th>USERNAME</th><th>PERAN</th><th>NIP / NIS</th><th>STATUS</th></tr></thead><tbody>
-        <?php foreach ($accountRows as $account): ?><tr>
+        <?php $__whileItems_18 = (
+$accountRows
+);
+$__whileKeys_18 = array_keys($__whileItems_18);
+$__whileIndex_18 = 0;
+while ($__whileIndex_18 < count($__whileKeys_18)) :
+    $__whileKey_18 = $__whileKeys_18[$__whileIndex_18];
+    $account = $__whileItems_18[$__whileKey_18];
+    ++$__whileIndex_18; ?><tr>
             <td class="name-cell"><?= e($account['full_name']) ?></td><td><?= e($account['username']) ?></td>
             <td><?= e($account['role'] === 'wali' ? 'Wali kelas' : ucfirst($account['role'])) ?></td>
             <td><?= e($account['employee_number'] ?? '-') ?></td>
             <td><span class="badge <?= (int) $account['is_active'] === 1 ? 'green' : 'red' ?>"><?= (int) $account['is_active'] === 1 ? 'Aktif' : 'Nonaktif' ?></span></td>
-        </tr><?php endforeach; ?>
+        </tr><?php endwhile; ?>
         </tbody></table></div>
     </section>
 <?php elseif ($tab === 'backup'): ?>
@@ -2247,15 +2405,32 @@ render_header($title, $tab, $user);
         <div class="student-filters class-no-print">
             <label>Tingkat<select id="student-grade-filter" data-filter-class="student-class-filter">
                 <option value="all" <?= $studentGradeFilter === 'all' ? 'selected' : '' ?>>Semua Tingkat</option>
-                <?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?>
+                <?php $__whileItems_19 = (
+$gradeLabels
+);
+$__whileKeys_19 = array_keys($__whileItems_19);
+$__whileIndex_19 = 0;
+while ($__whileIndex_19 < count($__whileKeys_19)) :
+    $__whileKey_19 = $__whileKeys_19[$__whileIndex_19];
+    $gradeValue = $__whileKey_19;
+    $gradeLabel = $__whileItems_19[$gradeValue];
+    ++$__whileIndex_19; ?>
                     <option value="<?= $gradeValue ?>" <?= $studentGradeFilter === (string) $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
             </select></label>
             <label>Kelas<select id="student-class-filter" data-filter-grade="student-grade-filter">
                 <option value="all">Semua Kelas</option>
-                <?php foreach ($classes as $class): ?>
+                <?php $__whileItems_20 = (
+$classes
+);
+$__whileKeys_20 = array_keys($__whileItems_20);
+$__whileIndex_20 = 0;
+while ($__whileIndex_20 < count($__whileKeys_20)) :
+    $__whileKey_20 = $__whileKeys_20[$__whileIndex_20];
+    $class = $__whileItems_20[$__whileKey_20];
+    ++$__whileIndex_20; ?>
                     <option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>" <?= (int) $class['id'] === $studentClassFilter ? 'selected' : '' ?>><?= e($class['class_name']) ?></option>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
             </select></label>
             <button class="button outline" type="button" id="apply-student-filter">Tampilkan</button>
         </div>
@@ -2264,7 +2439,15 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" type="button" data-table-copy="student-data">Copy</button>
                 <button class="class-tool-button" type="button" data-table-print="student-data">Print</button>
                 <button class="class-tool-button" type="button" data-table-export="student-data">Excel</button>
-                <label>Show <select data-table-size="student-data"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label>
+                <label>Show <select data-table-size="student-data"><?php $__whileItems_21 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_21 = array_keys($__whileItems_21);
+$__whileIndex_21 = 0;
+while ($__whileIndex_21 < count($__whileKeys_21)) :
+    $__whileKey_21 = $__whileKeys_21[$__whileIndex_21];
+    $size = $__whileItems_21[$__whileKey_21];
+    ++$__whileIndex_21; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label>
             </div>
             <label class="class-search">Search: <input type="search" data-table-search="student-data" autocomplete="off"></label>
         </div>
@@ -2281,7 +2464,16 @@ render_header($title, $tab, $user);
                 <th scope="col" data-sort-column="8" aria-sort="none" tabindex="0">Status</th>
                 <th scope="col">Aksi</th>
             </tr></thead><tbody>
-            <?php foreach ($students as $index => $student): ?>
+            <?php $__whileItems_22 = (
+$students
+);
+$__whileKeys_22 = array_keys($__whileItems_22);
+$__whileIndex_22 = 0;
+while ($__whileIndex_22 < count($__whileKeys_22)) :
+    $__whileKey_22 = $__whileKeys_22[$__whileIndex_22];
+    $index = $__whileKey_22;
+    $student = $__whileItems_22[$index];
+    ++$__whileIndex_22; ?>
                 <?php $studentPhoto = student_photo_url(
                     is_string($student['photo_path']) ? $student['photo_path'] : null,
                     (string) $student['gender']
@@ -2306,7 +2498,7 @@ render_header($title, $tab, $user);
                         </form>
                     </div></td>
                 </tr>
-            <?php endforeach; ?>
+            <?php endwhile; ?>
             <tr class="subject-empty-row" data-table-empty hidden><td colspan="10">Tidak ada data siswa yang sesuai.</td></tr>
             </tbody>
         </table></div>
@@ -2327,7 +2519,15 @@ render_header($title, $tab, $user);
                 <label>Jenis kelamin<select name="gender"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label>
                 <label>Tempat lahir<input name="birth_place" maxlength="100"></label>
                 <label>Tanggal lahir<input type="date" name="birth_date"></label>
-                <label>Rombongan belajar<select name="class_id" required><option value="">Pilih kelas</option><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>"><?= e($class['class_name']) ?> · Tingkat <?= e($gradeLabels[(int) $class['grade_level']] ?? $class['grade_level']) ?></option><?php endforeach; ?></select></label>
+                <label>Rombongan belajar<select name="class_id" required><option value="">Pilih kelas</option><?php $__whileItems_23 = (
+$classes
+);
+$__whileKeys_23 = array_keys($__whileItems_23);
+$__whileIndex_23 = 0;
+while ($__whileIndex_23 < count($__whileKeys_23)) :
+    $__whileKey_23 = $__whileKeys_23[$__whileIndex_23];
+    $class = $__whileItems_23[$__whileKey_23];
+    ++$__whileIndex_23; ?><option value="<?= (int) $class['id'] ?>"><?= e($class['class_name']) ?> · Tingkat <?= e($gradeLabels[(int) $class['grade_level']] ?? $class['grade_level']) ?></option><?php endwhile; ?></select></label>
                 <label>Foto (JPG/PNG/WebP, maks. 2 MB)<input type="file" name="student_photo" accept="image/jpeg,image/png,image/webp"></label>
                 <label>Nama pengguna<input name="username" maxlength="40" autocomplete="username" required></label>
                 <label>Kata sandi awal<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
@@ -2335,7 +2535,15 @@ render_header($title, $tab, $user);
             <div class="form-actions"><button class="button primary">Simpan siswa</button><button type="button" class="button outline" data-close-student-dialog>Batal</button></div>
         </form>
     </dialog>
-    <?php foreach ($students as $student): ?>
+    <?php $__whileItems_24 = (
+$students
+);
+$__whileKeys_24 = array_keys($__whileItems_24);
+$__whileIndex_24 = 0;
+while ($__whileIndex_24 < count($__whileKeys_24)) :
+    $__whileKey_24 = $__whileKeys_24[$__whileIndex_24];
+    $student = $__whileItems_24[$__whileKey_24];
+    ++$__whileIndex_24; ?>
         <?php $studentPhoto = student_photo_url(
             is_string($student['photo_path']) ? $student['photo_path'] : null,
             (string) $student['gender']
@@ -2361,13 +2569,21 @@ render_header($title, $tab, $user);
                 <div class="form-actions"><button class="button primary">Simpan perubahan</button><button type="button" class="button outline" data-close-student-dialog>Batal</button></div>
             </form>
         </dialog>
-    <?php endforeach; ?>
+    <?php endwhile; ?>
 <?php elseif ($tab === 'student-promotion' || $tab === 'student-transfer'): ?>
     <?php
     $movementType = $tab === 'student-promotion' ? 'promotion' : 'transfer';
     $sourceClassId = (int) ($_GET['class_id'] ?? 0);
     $sourceGrade = 0;
-    foreach ($classes as $class) {
+    $__whileItems_25 = (
+$classes
+    );
+    $__whileKeys_25 = array_keys($__whileItems_25);
+    $__whileIndex_25 = 0;
+    while ($__whileIndex_25 < count($__whileKeys_25)) {
+        $__whileKey_25 = $__whileKeys_25[$__whileIndex_25];
+        $class = $__whileItems_25[$__whileKey_25];
+        ++$__whileIndex_25;
         if ((int) $class['id'] === $sourceClassId) {
             $sourceGrade = (int) $class['grade_level'];
             break;
@@ -2422,7 +2638,15 @@ render_header($title, $tab, $user);
         return (int) $class['grade_level'] === $targetGrade;
     }));
     $targetClassExists = false;
-    foreach ($targetClasses as $class) {
+    $__whileItems_26 = (
+$targetClasses
+    );
+    $__whileKeys_26 = array_keys($__whileItems_26);
+    $__whileIndex_26 = 0;
+    while ($__whileIndex_26 < count($__whileKeys_26)) {
+        $__whileKey_26 = $__whileKeys_26[$__whileIndex_26];
+        $class = $__whileItems_26[$__whileKey_26];
+        ++$__whileIndex_26;
         if ((int) $class['id'] === $targetClassId) {
             $targetClassExists = true;
             break;
@@ -2445,10 +2669,44 @@ render_header($title, $tab, $user);
     <div class="page-heading student-page-heading"><div><h2><?= $movementType === 'promotion' ? 'Kenaikan Kelas' : 'Pindah Kelas' ?></h2></div></div>
     <form method="get" class="student-movement-filters class-no-print">
         <input type="hidden" name="tab" value="<?= e($tab) ?>">
-        <label>Tingkat asal<select name="source_grade_level"><option value="all" <?= $sourceGradeFilter === 'all' ? 'selected' : '' ?>>Pilih tingkat</option><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>" <?= $sourceGradeFilter === (string) $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
-        <label>Kelas asal<select name="class_id" data-source-grade-filter="source_grade_level"><option value="">Pilih kelas asal</option><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>" <?= (int) $class['id'] === $sourceClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label>
-        <?php if (!$isGraduation): ?><label>Tingkat tujuan<select name="target_grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>" <?= $targetGrade === $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
-        <label>Kelas tujuan<select name="target_class_id"><option value="">Pilih kelas tujuan</option><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>" <?= (int) $class['id'] === $targetClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+        <label>Tingkat asal<select name="source_grade_level"><option value="all" <?= $sourceGradeFilter === 'all' ? 'selected' : '' ?>>Pilih tingkat</option><?php $__whileItems_27 = (
+$gradeLabels
+);
+$__whileKeys_27 = array_keys($__whileItems_27);
+$__whileIndex_27 = 0;
+while ($__whileIndex_27 < count($__whileKeys_27)) :
+    $__whileKey_27 = $__whileKeys_27[$__whileIndex_27];
+    $gradeValue = $__whileKey_27;
+    $gradeLabel = $__whileItems_27[$gradeValue];
+    ++$__whileIndex_27; ?><option value="<?= $gradeValue ?>" <?= $sourceGradeFilter === (string) $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
+        <label>Kelas asal<select name="class_id" data-source-grade-filter="source_grade_level"><option value="">Pilih kelas asal</option><?php $__whileItems_28 = (
+$classes
+);
+$__whileKeys_28 = array_keys($__whileItems_28);
+$__whileIndex_28 = 0;
+while ($__whileIndex_28 < count($__whileKeys_28)) :
+    $__whileKey_28 = $__whileKeys_28[$__whileIndex_28];
+    $class = $__whileItems_28[$__whileKey_28];
+    ++$__whileIndex_28; ?><option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>" <?= (int) $class['id'] === $sourceClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label>
+        <?php if (!$isGraduation): ?><label>Tingkat tujuan<select name="target_grade_level"><?php $__whileItems_29 = (
+$gradeLabels
+);
+$__whileKeys_29 = array_keys($__whileItems_29);
+$__whileIndex_29 = 0;
+while ($__whileIndex_29 < count($__whileKeys_29)) :
+    $__whileKey_29 = $__whileKeys_29[$__whileIndex_29];
+    $gradeValue = $__whileKey_29;
+    $gradeLabel = $__whileItems_29[$gradeValue];
+    ++$__whileIndex_29; ?><option value="<?= $gradeValue ?>" <?= $targetGrade === $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
+        <label>Kelas tujuan<select name="target_class_id"><option value="">Pilih kelas tujuan</option><?php $__whileItems_30 = (
+$classes
+);
+$__whileKeys_30 = array_keys($__whileItems_30);
+$__whileIndex_30 = 0;
+while ($__whileIndex_30 < count($__whileKeys_30)) :
+    $__whileKey_30 = $__whileKeys_30[$__whileIndex_30];
+    $class = $__whileItems_30[$__whileKey_30];
+    ++$__whileIndex_30; ?><option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>" <?= (int) $class['id'] === $targetClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><?php endif; ?>
         <?php if ($moveMode): ?><input type="hidden" name="mode" value="move"><?php endif; ?>
         <input type="hidden" name="student_id" value="<?= $selectedStudentId ?>"><button class="button outline">Tampilkan</button>
     </form>
@@ -2466,13 +2724,29 @@ render_header($title, $tab, $user);
             <section class="panel student-movement-panel">
                 <div class="panel-head"><div><h3>Siswa Kelas Akhir (IX)</h3></div></div>
                 <div class="class-table-tools student-table-tools class-no-print" data-table-tools="movement-source">
-                    <div class="class-table-actions"><label>Show <select data-table-size="movement-source"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div>
+                    <div class="class-table-actions"><label>Show <select data-table-size="movement-source"><?php $__whileItems_31 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_31 = array_keys($__whileItems_31);
+$__whileIndex_31 = 0;
+while ($__whileIndex_31 < count($__whileKeys_31)) :
+    $__whileKey_31 = $__whileKeys_31[$__whileIndex_31];
+    $size = $__whileItems_31[$__whileKey_31];
+    ++$__whileIndex_31; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div>
                     <label class="class-search">Search: <input type="search" data-table-search="movement-source" autocomplete="off"></label>
                 </div>
                 <label class="student-check-all"><input type="checkbox" data-graduate-all> Pilih semua siswa di kelas ini (<?= count($movementStudents) ?>)</label>
                 <div class="table-wrap"><table class="subject-data-table student-compact-table" id="movement-source">
                     <thead><tr><th>Pilih</th><th>NISN</th><th>Nama</th><th>L/P</th><th>Rapor</th><th>Keterangan</th></tr></thead><tbody>
-                    <?php foreach ($movementStudents as $student): ?><tr data-table-row><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>" <?= (int) $student['id'] === $selectedStudentId ? 'checked' : '' ?>></td><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td><td><?php if (isset($reportedStudentIds[$student['id']])): ?><span class="badge green">Terbit</span><?php else: ?><span class="badge amber">Belum</span><?php endif; ?></td><td><span class="badge gray" data-graduation-label>Belum diproses</span></td></tr><?php endforeach; ?>
+                    <?php $__whileItems_32 = (
+$movementStudents
+);
+$__whileKeys_32 = array_keys($__whileItems_32);
+$__whileIndex_32 = 0;
+while ($__whileIndex_32 < count($__whileKeys_32)) :
+    $__whileKey_32 = $__whileKeys_32[$__whileIndex_32];
+    $student = $__whileItems_32[$__whileKey_32];
+    ++$__whileIndex_32; ?><tr data-table-row><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>" <?= (int) $student['id'] === $selectedStudentId ? 'checked' : '' ?>></td><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td><td><?php if (isset($reportedStudentIds[$student['id']])): ?><span class="badge green">Terbit</span><?php else: ?><span class="badge amber">Belum</span><?php endif; ?></td><td><span class="badge gray" data-graduation-label>Belum diproses</span></td></tr><?php endwhile; ?>
                     <tr class="subject-empty-row" data-table-empty hidden><td colspan="6">Tidak ada siswa yang cocok.</td></tr>
                     <?php if ($movementStudents === []): ?><tr class="subject-empty-row"><td colspan="6">Tidak ada siswa aktif di kelas ini.</td></tr><?php endif; ?>
                     </tbody></table></div>
@@ -2481,12 +2755,28 @@ render_header($title, $tab, $user);
             </section>
             <section class="panel student-movement-panel">
                 <div class="panel-head"><div><h3>Keterangan Kelulusan</h3></div></div>
-                <label class="student-target-period">Periode kelulusan<select name="academic_period" required data-graduation-period><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" data-year="<?= e(school_year_from_period($periodOption) ?? '') ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label>
+                <label class="student-target-period">Periode kelulusan<select name="academic_period" required data-graduation-period><?php $__whileItems_33 = (
+$periods
+);
+$__whileKeys_33 = array_keys($__whileItems_33);
+$__whileIndex_33 = 0;
+while ($__whileIndex_33 < count($__whileKeys_33)) :
+    $__whileKey_33 = $__whileKeys_33[$__whileIndex_33];
+    $periodOption = $__whileItems_33[$__whileKey_33];
+    ++$__whileIndex_33; ?><option value="<?= e($periodOption) ?>" data-year="<?= e(school_year_from_period($periodOption) ?? '') ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label>
                 <p class="student-movement-period">Masuk alumni tahun ajaran: <span data-graduation-year><?= e(school_year_from_period($activePeriod) ?? '-') ?></span></p>
                 <label class="student-target-period">Catatan<input name="note" maxlength="200" placeholder="Opsional, mis. nomor SK kelulusan"></label>
                 <div class="table-wrap"><table class="subject-data-table student-compact-table">
                     <thead><tr><th>NISN</th><th>Alumni dari kelas ini</th><th>Keterangan</th></tr></thead><tbody>
-                    <?php foreach ($classAlumni as $alumnus): ?><tr><td><?= e($alumnus['nisn'] ?? $alumnus['nis']) ?></td><td class="name-cell"><?= e($alumnus['full_name']) ?></td><td><span class="badge green">Lulus · <?= e($alumnus['graduation_year']) ?></span></td></tr><?php endforeach; ?>
+                    <?php $__whileItems_34 = (
+$classAlumni
+);
+$__whileKeys_34 = array_keys($__whileItems_34);
+$__whileIndex_34 = 0;
+while ($__whileIndex_34 < count($__whileKeys_34)) :
+    $__whileKey_34 = $__whileKeys_34[$__whileIndex_34];
+    $alumnus = $__whileItems_34[$__whileKey_34];
+    ++$__whileIndex_34; ?><tr><td><?= e($alumnus['nisn'] ?? $alumnus['nis']) ?></td><td class="name-cell"><?= e($alumnus['full_name']) ?></td><td><span class="badge green">Lulus · <?= e($alumnus['graduation_year']) ?></span></td></tr><?php endwhile; ?>
                     <?php if ($classAlumni === []): ?><tr class="subject-empty-row"><td colspan="3">Belum ada alumni dari kelas ini.</td></tr><?php endif; ?>
                     </tbody></table></div>
             </section>
@@ -2503,12 +2793,28 @@ render_header($title, $tab, $user);
                     <div class="panel-head"><div><h3><?= $movementType === 'promotion' ? 'Tahun Ajaran Asal' : 'Kelas Asal' ?></h3></div></div>
                     <p class="student-movement-period"><?= e($activePeriod ?: 'Periode belum diatur') ?></p>
                     <div class="class-table-tools student-table-tools class-no-print" data-table-tools="movement-source">
-                        <div class="class-table-actions"><label>Show <select data-table-size="movement-source"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div>
+                        <div class="class-table-actions"><label>Show <select data-table-size="movement-source"><?php $__whileItems_35 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_35 = array_keys($__whileItems_35);
+$__whileIndex_35 = 0;
+while ($__whileIndex_35 < count($__whileKeys_35)) :
+    $__whileKey_35 = $__whileKeys_35[$__whileIndex_35];
+    $size = $__whileItems_35[$__whileKey_35];
+    ++$__whileIndex_35; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div>
                         <label class="class-search">Search: <input type="search" data-table-search="movement-source" autocomplete="off"></label>
                     </div>
                     <div class="table-wrap"><table class="subject-data-table student-compact-table" id="movement-source">
                         <thead><tr><th>Pilih</th><th>NISN</th><th>Nama</th><th>L/P</th></tr></thead><tbody>
-                        <?php foreach ($movementStudents as $student): ?><tr data-table-row><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>" <?= (int) $student['id'] === $selectedStudentId ? 'checked' : '' ?>></td><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endforeach; ?>
+                        <?php $__whileItems_36 = (
+$movementStudents
+);
+$__whileKeys_36 = array_keys($__whileItems_36);
+$__whileIndex_36 = 0;
+while ($__whileIndex_36 < count($__whileKeys_36)) :
+    $__whileKey_36 = $__whileKeys_36[$__whileIndex_36];
+    $student = $__whileItems_36[$__whileKey_36];
+    ++$__whileIndex_36; ?><tr data-table-row><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>" <?= (int) $student['id'] === $selectedStudentId ? 'checked' : '' ?>></td><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endwhile; ?>
                         <tr class="subject-empty-row" data-table-empty hidden><td colspan="4">Tidak ada siswa yang cocok.</td></tr>
                         <?php if ($movementStudents === []): ?><tr class="subject-empty-row"><td colspan="4">Pilih kelas asal untuk menampilkan siswa.</td></tr><?php endif; ?>
                         </tbody></table></div>
@@ -2517,15 +2823,39 @@ render_header($title, $tab, $user);
                 </section>
                 <section class="panel student-movement-panel">
                     <div class="panel-head"><div><h3><?= $movementType === 'promotion' ? 'Tahun Ajaran Tujuan' : 'Kelas Tujuan' ?></h3></div></div>
-                    <label class="student-target-period">Periode<select name="academic_period" required><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label>
+                    <label class="student-target-period">Periode<select name="academic_period" required><?php $__whileItems_37 = (
+$periods
+);
+$__whileKeys_37 = array_keys($__whileItems_37);
+$__whileIndex_37 = 0;
+while ($__whileIndex_37 < count($__whileKeys_37)) :
+    $__whileKey_37 = $__whileKeys_37[$__whileIndex_37];
+    $periodOption = $__whileItems_37[$__whileKey_37];
+    ++$__whileIndex_37; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label>
                     <label class="student-target-period">Catatan<input name="note" maxlength="255" placeholder="Opsional"></label>
                     <div class="class-table-tools student-table-tools class-no-print" data-table-tools="movement-target">
-                        <div class="class-table-actions"><label>Show <select data-table-size="movement-target"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div>
+                        <div class="class-table-actions"><label>Show <select data-table-size="movement-target"><?php $__whileItems_38 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_38 = array_keys($__whileItems_38);
+$__whileIndex_38 = 0;
+while ($__whileIndex_38 < count($__whileKeys_38)) :
+    $__whileKey_38 = $__whileKeys_38[$__whileIndex_38];
+    $size = $__whileItems_38[$__whileKey_38];
+    ++$__whileIndex_38; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div>
                         <label class="class-search">Search: <input type="search" data-table-search="movement-target" autocomplete="off"></label>
                     </div>
                     <div class="table-wrap"><table class="subject-data-table student-compact-table" id="movement-target">
                         <thead><tr><th>NISN</th><th>Nama</th><th>L/P</th></tr></thead><tbody>
-                        <?php foreach ($targetStudents as $student): ?><tr data-table-row><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endforeach; ?>
+                        <?php $__whileItems_39 = (
+$targetStudents
+);
+$__whileKeys_39 = array_keys($__whileItems_39);
+$__whileIndex_39 = 0;
+while ($__whileIndex_39 < count($__whileKeys_39)) :
+    $__whileKey_39 = $__whileKeys_39[$__whileIndex_39];
+    $student = $__whileItems_39[$__whileKey_39];
+    ++$__whileIndex_39; ?><tr data-table-row><td><?= e($student['nisn'] ?? $student['nis']) ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endwhile; ?>
                         <tr class="subject-empty-row" data-table-empty hidden><td colspan="3">Tidak ada siswa di kelas tujuan.</td></tr>
                         <?php if ($targetClassId === 0): ?><tr class="subject-empty-row"><td colspan="3">Pilih kelas tujuan untuk melihat daftar siswa.</td></tr><?php endif; ?>
                         </tbody></table></div>
@@ -2533,7 +2863,15 @@ render_header($title, $tab, $user);
                     <?php if ($movementType === 'transfer'): ?><div class="student-attention"><b>Perhatikan:</b><p>Pilih kelas asal, siswa, dan kelas tujuan. Setiap mutasi disimpan dalam riwayat.</p></div><?php endif; ?>
                 </section>
             </div>
-            <label class="student-destination-select">Kelas tujuan<select name="destination_class_id" required><option value="">Pilih kelas tujuan</option><?php foreach ($targetClasses as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $targetClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?> · <?= e($gradeLabels[(int) $class['grade_level']] ?? $class['grade_level']) ?></option><?php endforeach; ?></select></label>
+            <label class="student-destination-select">Kelas tujuan<select name="destination_class_id" required><option value="">Pilih kelas tujuan</option><?php $__whileItems_40 = (
+$targetClasses
+);
+$__whileKeys_40 = array_keys($__whileItems_40);
+$__whileIndex_40 = 0;
+while ($__whileIndex_40 < count($__whileKeys_40)) :
+    $__whileKey_40 = $__whileKeys_40[$__whileIndex_40];
+    $class = $__whileItems_40[$__whileKey_40];
+    ++$__whileIndex_40; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $targetClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?> · <?= e($gradeLabels[(int) $class['grade_level']] ?? $class['grade_level']) ?></option><?php endwhile; ?></select></label>
             <div class="form-actions"><button class="button primary"><?= $movementType === 'promotion' ? 'Naikkan siswa terpilih' : 'Pindahkan siswa terpilih' ?></button></div>
     </form>
     <?php endif; ?>
@@ -2556,7 +2894,15 @@ render_header($title, $tab, $user);
     $historyStudentStatement->execute($historyStudentParams);
     $historyStudents = $historyStudentStatement->fetchAll();
     $selectedHistoryStudent = null;
-    foreach ($historyStudents as $historyStudent) {
+    $__whileItems_41 = (
+$historyStudents
+    );
+    $__whileKeys_41 = array_keys($__whileItems_41);
+    $__whileIndex_41 = 0;
+    while ($__whileIndex_41 < count($__whileKeys_41)) {
+        $__whileKey_41 = $__whileKeys_41[$__whileIndex_41];
+        $historyStudent = $__whileItems_41[$__whileKey_41];
+        ++$__whileIndex_41;
         if ((int) $historyStudent['id'] === $historyStudentId) {
             $selectedHistoryStudent = $historyStudent;
             break;
@@ -2587,20 +2933,52 @@ render_header($title, $tab, $user);
     <form method="get" class="student-history-search"><input type="hidden" name="tab" value="student-history"><input name="q" value="<?= e($historySearch) ?>" placeholder="Masukkan NIS, NISN atau nama siswa ..." autocomplete="off"><button class="button primary">Cari</button></form>
     <div class="student-history-grid">
         <section class="panel student-history-panel"><div class="panel-head"><div><h3>Data Siswa</h3></div></div>
-            <div class="class-table-tools student-table-tools class-no-print" data-table-tools="history-students"><div class="class-table-actions"><label>Show <select data-table-size="history-students"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div><label class="class-search">Search: <input type="search" data-table-search="history-students" autocomplete="off"></label></div>
+            <div class="class-table-tools student-table-tools class-no-print" data-table-tools="history-students"><div class="class-table-actions"><label>Show <select data-table-size="history-students"><?php $__whileItems_42 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_42 = array_keys($__whileItems_42);
+$__whileIndex_42 = 0;
+while ($__whileIndex_42 < count($__whileKeys_42)) :
+    $__whileKey_42 = $__whileKeys_42[$__whileIndex_42];
+    $size = $__whileItems_42[$__whileKey_42];
+    ++$__whileIndex_42; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div><label class="class-search">Search: <input type="search" data-table-search="history-students" autocomplete="off"></label></div>
             <div class="table-wrap"><table class="subject-data-table student-compact-table" id="history-students"><thead><tr><th>NIS</th><th>NISN</th><th>Nama</th><th>L/P</th></tr></thead><tbody>
-            <?php foreach ($historyStudents as $student): ?><tr data-table-row class="<?= (int) $student['id'] === $historyStudentId ? 'student-selected-row' : '' ?>"><td><a href="index.php?tab=student-history&amp;q=<?= rawurlencode($historySearch) ?>&amp;student_id=<?= (int) $student['id'] ?>"><?= e($student['nis']) ?></a></td><td><?= e($student['nisn'] ?? '-') ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endforeach; ?>
+            <?php $__whileItems_43 = (
+$historyStudents
+);
+$__whileKeys_43 = array_keys($__whileItems_43);
+$__whileIndex_43 = 0;
+while ($__whileIndex_43 < count($__whileKeys_43)) :
+    $__whileKey_43 = $__whileKeys_43[$__whileIndex_43];
+    $student = $__whileItems_43[$__whileKey_43];
+    ++$__whileIndex_43; ?><tr data-table-row class="<?= (int) $student['id'] === $historyStudentId ? 'student-selected-row' : '' ?>"><td><a href="index.php?tab=student-history&amp;q=<?= rawurlencode($historySearch) ?>&amp;student_id=<?= (int) $student['id'] ?>"><?= e($student['nis']) ?></a></td><td><?= e($student['nisn'] ?? '-') ?></td><td class="name-cell"><?= e($student['full_name']) ?></td><td><?= e($student['gender']) ?></td></tr><?php endwhile; ?>
             <tr class="subject-empty-row" data-table-empty hidden><td colspan="4">Tidak ada siswa yang cocok.</td></tr>
             <?php if ($historyStudents === []): ?><tr class="subject-empty-row"><td colspan="4">Siswa tidak ditemukan.</td></tr><?php endif; ?>
             </tbody></table></div>
             <div class="class-table-footer class-no-print"><span data-table-status="history-students" aria-live="polite"></span><nav class="class-pagination" data-table-pages="history-students"></nav></div>
         </section>
         <section class="panel student-history-panel"><div class="panel-head"><div><h3>Data Riwayat<?= $selectedHistoryStudent ? ' · ' . e($selectedHistoryStudent['full_name']) : '' ?></h3></div></div>
-            <div class="class-table-tools student-table-tools class-no-print" data-table-tools="history-movements"><div class="class-table-actions"><label>Show <select data-table-size="history-movements"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div><label class="class-search">Search: <input type="search" data-table-search="history-movements" autocomplete="off"></label></div>
+            <div class="class-table-tools student-table-tools class-no-print" data-table-tools="history-movements"><div class="class-table-actions"><label>Show <select data-table-size="history-movements"><?php $__whileItems_44 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_44 = array_keys($__whileItems_44);
+$__whileIndex_44 = 0;
+while ($__whileIndex_44 < count($__whileKeys_44)) :
+    $__whileKey_44 = $__whileKeys_44[$__whileIndex_44];
+    $size = $__whileItems_44[$__whileKey_44];
+    ++$__whileIndex_44; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div><label class="class-search">Search: <input type="search" data-table-search="history-movements" autocomplete="off"></label></div>
             <div class="table-wrap"><table class="subject-data-table student-compact-table" id="history-movements"><thead><tr><th>Tahun Ajaran</th><th>Semester</th><th>Kelas</th><th>Jenis</th></tr></thead><tbody>
-            <?php foreach ($movementRows as $row): ?><?php $periodParts = explode(' - ', (string) $row['academic_period'], 2); ?>
+            <?php $__whileItems_45 = (
+$movementRows
+);
+$__whileKeys_45 = array_keys($__whileItems_45);
+$__whileIndex_45 = 0;
+while ($__whileIndex_45 < count($__whileKeys_45)) :
+    $__whileKey_45 = $__whileKeys_45[$__whileIndex_45];
+    $row = $__whileItems_45[$__whileKey_45];
+    ++$__whileIndex_45; ?><?php $periodParts = explode(' - ', (string) $row['academic_period'], 2); ?>
                 <tr data-table-row><td><?= e($periodParts[0] ?? $row['academic_period']) ?></td><td><?= e($periodParts[1] ?? '-') ?></td><td><?= e($row['to_class'] ?? $row['from_class'] ?? '-') ?></td><td><?= e(match ($row['movement_type']) { 'promotion' => 'Naik kelas', 'transfer' => 'Pindah kelas', default => 'Lulus' }) ?></td></tr>
-            <?php endforeach; ?>
+            <?php endwhile; ?>
             <tr class="subject-empty-row" data-table-empty hidden><td colspan="4">Tidak ada riwayat siswa yang cocok.</td></tr>
             <?php if ($selectedHistoryStudent !== null && $movementRows === []): ?><tr class="subject-empty-row"><td colspan="4">Belum ada riwayat kelas untuk siswa ini.</td></tr><?php elseif ($selectedHistoryStudent === null): ?><tr class="subject-empty-row"><td colspan="4">Cari dan pilih siswa untuk melihat riwayatnya.</td></tr><?php endif; ?>
             </tbody></table></div>
@@ -2632,20 +3010,45 @@ render_header($title, $tab, $user);
     }
     ?>
     <div class="page-heading student-page-heading"><div><h2>Data Alumni Madrasah</h2></div><button type="button" class="button primary" data-open-dialog="graduate-students-dialog">Proses Kelulusan</button></div>
-    <form method="get" class="student-alumni-filter class-no-print"><input type="hidden" name="tab" value="student-alumni"><label>Tahun ajaran kelulusan<select name="year" onchange="this.form.submit()"><option value="">Semua tahun</option><?php foreach ($alumniYears as $year): ?><option value="<?= e($year) ?>" <?= $year === $alumniYear ? 'selected' : '' ?>><?= e($year) ?></option><?php endforeach; ?></select></label></form>
+    <form method="get" class="student-alumni-filter class-no-print"><input type="hidden" name="tab" value="student-alumni"><label>Tahun ajaran kelulusan<select name="year" onchange="this.form.submit()"><option value="">Semua tahun</option><?php $__whileItems_46 = (
+$alumniYears
+);
+$__whileKeys_46 = array_keys($__whileItems_46);
+$__whileIndex_46 = 0;
+while ($__whileIndex_46 < count($__whileKeys_46)) :
+    $__whileKey_46 = $__whileKeys_46[$__whileIndex_46];
+    $year = $__whileItems_46[$__whileKey_46];
+    ++$__whileIndex_46; ?><option value="<?= e($year) ?>" <?= $year === $alumniYear ? 'selected' : '' ?>><?= e($year) ?></option><?php endwhile; ?></select></label></form>
     <section class="panel student-table-panel">
         <div class="class-table-tools student-table-tools class-no-print" data-table-tools="alumni-data">
-            <div class="class-table-actions"><button class="class-tool-button" type="button" data-table-copy="alumni-data">Copy</button><button class="class-tool-button" type="button" data-table-print="alumni-data">Print</button><button class="class-tool-button" type="button" data-table-export="alumni-data">Excel</button><label>Show <select data-table-size="alumni-data"><?php foreach ([10, 25, 50, 100] as $size): ?><option value="<?= $size ?>"><?= $size ?></option><?php endforeach; ?></select> entries</label></div>
+            <div class="class-table-actions"><button class="class-tool-button" type="button" data-table-copy="alumni-data">Copy</button><button class="class-tool-button" type="button" data-table-print="alumni-data">Print</button><button class="class-tool-button" type="button" data-table-export="alumni-data">Excel</button><label>Show <select data-table-size="alumni-data"><?php $__whileItems_47 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_47 = array_keys($__whileItems_47);
+$__whileIndex_47 = 0;
+while ($__whileIndex_47 < count($__whileKeys_47)) :
+    $__whileKey_47 = $__whileKeys_47[$__whileIndex_47];
+    $size = $__whileItems_47[$__whileKey_47];
+    ++$__whileIndex_47; ?><option value="<?= $size ?>"><?= $size ?></option><?php endwhile; ?></select> entries</label></div>
             <label class="class-search">Search: <input type="search" data-table-search="alumni-data" autocomplete="off"></label>
         </div>
         <div class="table-wrap"><table class="subject-data-table student-data-table" id="alumni-data">
             <thead><tr><th>No</th><th>Foto</th><th>NIS</th><th>NISN</th><th>Nama</th><th>L/P</th><th>TTL</th><th>Kelas Akhir</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>
-            <?php foreach ($alumniRows as $index => $alumni): ?><?php $alumniPhoto = student_photo_url(
+            <?php $__whileItems_48 = (
+$alumniRows
+);
+$__whileKeys_48 = array_keys($__whileItems_48);
+$__whileIndex_48 = 0;
+while ($__whileIndex_48 < count($__whileKeys_48)) :
+    $__whileKey_48 = $__whileKeys_48[$__whileIndex_48];
+    $index = $__whileKey_48;
+    $alumni = $__whileItems_48[$index];
+    ++$__whileIndex_48; ?><?php $alumniPhoto = student_photo_url(
                 is_string($alumni['photo_path']) ? $alumni['photo_path'] : null,
                 (string) $alumni['gender']
             ); ?>
                 <tr data-table-row><td data-row-number><?= $index + 1 ?></td><td><?php if ($alumniPhoto !== null): ?><img class="student-table-photo" src="<?= e($alumniPhoto) ?>" alt="Foto <?= e($alumni['full_name']) ?>"><?php else: ?><span class="student-photo-placeholder"></span><?php endif; ?></td><td><?= e($alumni['nis']) ?></td><td><?= e($alumni['nisn'] ?? '-') ?></td><td class="name-cell"><?= e($alumni['full_name']) ?></td><td><?= e($alumni['gender']) ?></td><td><?= e(teacher_birth_label((string) $alumni['birth_place'], $alumni['birth_date'] !== null ? (string) $alumni['birth_date'] : null)) ?></td><td><?= e($alumni['class_name']) ?></td><td><span class="badge green">Lulus · <?= e($alumni['graduation_year']) ?></span></td><td><a class="student-edit-button" href="index.php?tab=student-history&amp;q=<?= rawurlencode((string) $alumni['nis']) ?>">Riwayat</a></td></tr>
-            <?php endforeach; ?>
+            <?php endwhile; ?>
             <tr class="subject-empty-row" data-table-empty hidden><td colspan="10">Tidak ada alumni yang sesuai.</td></tr>
             </tbody></table></div>
         <div class="class-table-footer class-no-print"><span data-table-status="alumni-data" aria-live="polite"></span><nav class="class-pagination" data-table-pages="alumni-data"></nav></div>
@@ -2654,9 +3057,25 @@ render_header($title, $tab, $user);
         <div class="class-dialog-head"><div><h3>Proses Kelulusan</h3><p>Pilih siswa aktif kelas IX untuk dipindahkan ke Data Alumni.</p></div><button type="button" class="student-dialog-close" data-close-student-dialog>×</button></div>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="graduate_students"><input type="hidden" name="return_tab" value="student-alumni">
-            <div class="form-grid"><label>Periode kelulusan (tahun alumni mengikuti periode ini)<select name="academic_period" required><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label></div>
+            <div class="form-grid"><label>Periode kelulusan (tahun alumni mengikuti periode ini)<select name="academic_period" required><?php $__whileItems_49 = (
+$periods
+);
+$__whileKeys_49 = array_keys($__whileItems_49);
+$__whileIndex_49 = 0;
+while ($__whileIndex_49 < count($__whileKeys_49)) :
+    $__whileKey_49 = $__whileKeys_49[$__whileIndex_49];
+    $periodOption = $__whileItems_49[$__whileKey_49];
+    ++$__whileIndex_49; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $activePeriod ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label></div>
             <div class="table-wrap student-graduation-table"><table class="subject-data-table"><thead><tr><th>Pilih</th><th>NIS</th><th>Nama</th><th>Kelas</th></tr></thead><tbody>
-            <?php foreach ($gradeNineStudents as $student): ?><tr><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>"></td><td><?= e($student['nis']) ?></td><td><?= e($student['full_name']) ?></td><td><?= e($student['class_name']) ?></td></tr><?php endforeach; ?>
+            <?php $__whileItems_50 = (
+$gradeNineStudents
+);
+$__whileKeys_50 = array_keys($__whileItems_50);
+$__whileIndex_50 = 0;
+while ($__whileIndex_50 < count($__whileKeys_50)) :
+    $__whileKey_50 = $__whileKeys_50[$__whileIndex_50];
+    $student = $__whileItems_50[$__whileKey_50];
+    ++$__whileIndex_50; ?><tr><td><input type="checkbox" name="student_ids[]" value="<?= (int) $student['id'] ?>" aria-label="Pilih <?= e($student['full_name']) ?>"></td><td><?= e($student['nis']) ?></td><td><?= e($student['full_name']) ?></td><td><?= e($student['class_name']) ?></td></tr><?php endwhile; ?>
             <?php if ($gradeNineStudents === []): ?><tr><td colspan="4" class="empty-state">Tidak ada siswa aktif kelas IX.</td></tr><?php endif; ?>
             </tbody></table></div>
             <div class="form-actions"><button class="button primary" onclick="return confirm('Arsipkan siswa terpilih sebagai alumni?')">Arsipkan sebagai alumni</button></div>
@@ -2700,9 +3119,17 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" id="export-teachers" type="button">Excel</button>
                 <label>Show
                     <select id="teacher-page-size">
-                        <?php foreach ([10, 25, 50, 100] as $pageSize): ?>
+                        <?php $__whileItems_51 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_51 = array_keys($__whileItems_51);
+$__whileIndex_51 = 0;
+while ($__whileIndex_51 < count($__whileKeys_51)) :
+    $__whileKey_51 = $__whileKeys_51[$__whileIndex_51];
+    $pageSize = $__whileItems_51[$__whileKey_51];
+    ++$__whileIndex_51; ?>
                             <option value="<?= $pageSize ?>" <?= $pageSize === 10 ? 'selected' : '' ?>><?= $pageSize ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     entries
                 </label>
@@ -2727,7 +3154,16 @@ render_header($title, $tab, $user);
                     <th scope="col">Aksi</th>
                 </tr></thead>
                 <tbody>
-                <?php foreach ($teacherRows as $index => $teacher): ?>
+                <?php $__whileItems_52 = (
+$teacherRows
+);
+$__whileKeys_52 = array_keys($__whileItems_52);
+$__whileIndex_52 = 0;
+while ($__whileIndex_52 < count($__whileKeys_52)) :
+    $__whileKey_52 = $__whileKeys_52[$__whileIndex_52];
+    $index = $__whileKey_52;
+    $teacher = $__whileItems_52[$index];
+    ++$__whileIndex_52; ?>
                     <?php $photoUrl = teacher_photo_url(
                         is_string($teacher['photo_path']) ? $teacher['photo_path'] : null,
                         (string) $teacher['gender']
@@ -2766,7 +3202,7 @@ render_header($title, $tab, $user);
                             </div>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
                 <tr id="teacher-empty-row" class="subject-empty-row" hidden><td colspan="11">Tidak ada data guru yang sesuai.</td></tr>
                 </tbody>
             </table>
@@ -2782,7 +3218,15 @@ render_header($title, $tab, $user);
             </nav>
         </div>
 
-        <?php foreach ($teacherRows as $teacher): ?>
+        <?php $__whileItems_53 = (
+$teacherRows
+);
+$__whileKeys_53 = array_keys($__whileItems_53);
+$__whileIndex_53 = 0;
+while ($__whileIndex_53 < count($__whileKeys_53)) :
+    $__whileKey_53 = $__whileKeys_53[$__whileIndex_53];
+    $teacher = $__whileItems_53[$__whileKey_53];
+    ++$__whileIndex_53; ?>
             <?php $photoUrl = teacher_photo_url(
                 is_string($teacher['photo_path']) ? $teacher['photo_path'] : null,
                 (string) $teacher['gender']
@@ -2822,7 +3266,7 @@ render_header($title, $tab, $user);
                     </div>
                 </form>
             </dialog>
-        <?php endforeach; ?>
+        <?php endwhile; ?>
     </section>
 
     <dialog class="class-dialog teacher-dialog" id="teacher-create-dialog">
@@ -3062,7 +3506,15 @@ render_header($title, $tab, $user);
     $requestedTeachingClassId = $_GET['class_id'] ?? 0;
     $requestedTeachingClassId = is_scalar($requestedTeachingClassId) ? (int) $requestedTeachingClassId : 0;
     $selectedTeachingClassId = 0;
-    foreach ($teachingClasses as $teachingClass) {
+    $__whileItems_54 = (
+$teachingClasses
+    );
+    $__whileKeys_54 = array_keys($__whileItems_54);
+    $__whileIndex_54 = 0;
+    while ($__whileIndex_54 < count($__whileKeys_54)) {
+        $__whileKey_54 = $__whileKeys_54[$__whileIndex_54];
+        $teachingClass = $__whileItems_54[$__whileKey_54];
+        ++$__whileIndex_54;
         if ((int) $teachingClass['id'] === $requestedTeachingClassId) {
             $selectedTeachingClassId = $requestedTeachingClassId;
             break;
@@ -3109,21 +3561,38 @@ render_header($title, $tab, $user);
             <input type="hidden" name="tab" value="teaching">
             <label>Tingkat
                 <select name="teaching_grade" id="teaching-grade-filter">
-                    <?php foreach ([7 => 'VII', 8 => 'VIII', 9 => 'IX'] as $grade => $label): ?>
+                    <?php $__whileItems_55 = (
+[7 => 'VII', 8 => 'VIII', 9 => 'IX']
+);
+$__whileKeys_55 = array_keys($__whileItems_55);
+$__whileIndex_55 = 0;
+while ($__whileIndex_55 < count($__whileKeys_55)) :
+    $__whileKey_55 = $__whileKeys_55[$__whileIndex_55];
+    $grade = $__whileKey_55;
+    $label = $__whileItems_55[$grade];
+    ++$__whileIndex_55; ?>
                         <option value="<?= $grade ?>" <?= $selectedTeachingGrade === $grade ? 'selected' : '' ?>><?= e($label) ?></option>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                 </select>
             </label>
             <label>Kelas
                 <select name="class_id" id="teaching-class-filter">
                     <option value="">Pilih Kelas</option>
-                    <?php foreach ($classes as $class): ?>
+                    <?php $__whileItems_56 = (
+$classes
+);
+$__whileKeys_56 = array_keys($__whileItems_56);
+$__whileIndex_56 = 0;
+while ($__whileIndex_56 < count($__whileKeys_56)) :
+    $__whileKey_56 = $__whileKeys_56[$__whileIndex_56];
+    $class = $__whileItems_56[$__whileKey_56];
+    ++$__whileIndex_56; ?>
                         <option value="<?= (int) $class['id'] ?>" data-grade="<?= (int) $class['grade_level'] ?>"
                             <?= (int) $class['id'] === $selectedTeachingClassId ? 'selected' : '' ?>
                             <?= (int) $class['grade_level'] !== $selectedTeachingGrade ? 'hidden' : '' ?>>
                             <?= e($class['class_name']) ?>
                         </option>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                 </select>
             </label>
         </form>
@@ -3134,9 +3603,17 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" id="export-teaching" type="button">Excel</button>
                 <label>Show
                     <select id="teaching-page-size">
-                        <?php foreach ([10, 25, 50, 100] as $pageSize): ?>
+                        <?php $__whileItems_57 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_57 = array_keys($__whileItems_57);
+$__whileIndex_57 = 0;
+while ($__whileIndex_57 < count($__whileKeys_57)) :
+    $__whileKey_57 = $__whileKeys_57[$__whileIndex_57];
+    $pageSize = $__whileItems_57[$__whileKey_57];
+    ++$__whileIndex_57; ?>
                             <option value="<?= $pageSize ?>" <?= $pageSize === 10 ? 'selected' : '' ?>><?= $pageSize ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     entries
                 </label>
@@ -3158,13 +3635,30 @@ render_header($title, $tab, $user);
                     <th scope="col">Aksi</th>
                 </tr></thead>
                 <tbody>
-                <?php foreach ($assignments as $index => $assignment): ?>
+                <?php $__whileItems_58 = (
+$assignments
+);
+$__whileKeys_58 = array_keys($__whileItems_58);
+$__whileIndex_58 = 0;
+while ($__whileIndex_58 < count($__whileKeys_58)) :
+    $__whileKey_58 = $__whileKeys_58[$__whileIndex_58];
+    $index = $__whileKey_58;
+    $assignment = $__whileItems_58[$index];
+    ++$__whileIndex_58; ?>
                     <?php
                     $assignmentId = $assignment['assignment_id'] !== null ? (int) $assignment['assignment_id'] : 0;
                     $assignedTeacherId = $assignment['teacher_id'] !== null ? (int) $assignment['teacher_id'] : 0;
                     $assignedTeacherName = (string) ($assignment['teacher_name'] ?? '');
                     $activeTeacherExists = false;
-                    foreach ($teachers as $teacher) {
+                    $__whileItems_59 = (
+$teachers
+                    );
+                    $__whileKeys_59 = array_keys($__whileItems_59);
+                    $__whileIndex_59 = 0;
+                    while ($__whileIndex_59 < count($__whileKeys_59)) {
+                        $__whileKey_59 = $__whileKeys_59[$__whileIndex_59];
+                        $teacher = $__whileItems_59[$__whileKey_59];
+                        ++$__whileIndex_59;
                         if ((int) $teacher['id'] === $assignedTeacherId) {
                             $activeTeacherExists = true;
                             break;
@@ -3195,11 +3689,19 @@ render_header($title, $tab, $user);
                                     <?php if ($assignmentId > 0 && !$activeTeacherExists): ?>
                                         <option value="<?= $assignedTeacherId ?>" selected><?= e($teacherExportValue) ?></option>
                                     <?php endif; ?>
-                                    <?php foreach ($teachers as $teacher): ?>
+                                    <?php $__whileItems_60 = (
+$teachers
+);
+$__whileKeys_60 = array_keys($__whileItems_60);
+$__whileIndex_60 = 0;
+while ($__whileIndex_60 < count($__whileKeys_60)) :
+    $__whileKey_60 = $__whileKeys_60[$__whileIndex_60];
+    $teacher = $__whileItems_60[$__whileKey_60];
+    ++$__whileIndex_60; ?>
                                         <option value="<?= (int) $teacher['id'] ?>" <?= (int) $teacher['id'] === $assignedTeacherId ? 'selected' : '' ?>>
                                             <?= e($teacher['full_name']) ?>
                                         </option>
-                                    <?php endforeach; ?>
+                                    <?php endwhile; ?>
                                 </select>
                                 <noscript><button class="button secondary teaching-save-button">Simpan</button></noscript>
                             </form>
@@ -3218,7 +3720,7 @@ render_header($title, $tab, $user);
                             <?php else: ?>- <?php endif; ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
                 <tr id="teaching-empty-row" class="subject-empty-row" hidden><td colspan="8">Tidak ada mata pelajaran pada kelas ini.</td></tr>
                 </tbody>
             </table>
@@ -3245,28 +3747,52 @@ render_header($title, $tab, $user);
                 <div class="form-grid">
                     <label>Kelas
                         <select name="class_id" id="teaching-add-class" required>
-                            <?php foreach ($classes as $class): ?>
+                            <?php $__whileItems_61 = (
+$classes
+);
+$__whileKeys_61 = array_keys($__whileItems_61);
+$__whileIndex_61 = 0;
+while ($__whileIndex_61 < count($__whileKeys_61)) :
+    $__whileKey_61 = $__whileKeys_61[$__whileIndex_61];
+    $class = $__whileItems_61[$__whileKey_61];
+    ++$__whileIndex_61; ?>
                                 <option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $selectedTeachingClassId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option>
-                            <?php endforeach; ?>
+                            <?php endwhile; ?>
                         </select>
                     </label>
                     <label>Mata Pelajaran
                         <select name="subject_id" id="teaching-add-subject" required>
                             <option value="">Pilih Mata Pelajaran</option>
-                            <?php foreach ($availableTeachingSubjects as $subjectOption): ?>
+                            <?php $__whileItems_62 = (
+$availableTeachingSubjects
+);
+$__whileKeys_62 = array_keys($__whileItems_62);
+$__whileIndex_62 = 0;
+while ($__whileIndex_62 < count($__whileKeys_62)) :
+    $__whileKey_62 = $__whileKeys_62[$__whileIndex_62];
+    $subjectOption = $__whileItems_62[$__whileKey_62];
+    ++$__whileIndex_62; ?>
                                 <option value="<?= (int) $subjectOption['subject_id'] ?>" data-class-id="<?= (int) $subjectOption['class_id'] ?>"
                                     <?= (int) $subjectOption['class_id'] !== $selectedTeachingClassId ? 'hidden' : '' ?>>
                                     <?= e($subjectOption['subject_name']) ?>
                                 </option>
-                            <?php endforeach; ?>
+                            <?php endwhile; ?>
                         </select>
                     </label>
                     <label>Guru
                         <select name="teacher_id" required>
                             <option value="">Pilih Guru</option>
-                            <?php foreach ($teachers as $teacher): ?>
+                            <?php $__whileItems_63 = (
+$teachers
+);
+$__whileKeys_63 = array_keys($__whileItems_63);
+$__whileIndex_63 = 0;
+while ($__whileIndex_63 < count($__whileKeys_63)) :
+    $__whileKey_63 = $__whileKeys_63[$__whileIndex_63];
+    $teacher = $__whileItems_63[$__whileKey_63];
+    ++$__whileIndex_63; ?>
                                 <option value="<?= (int) $teacher['id'] ?>"><?= e($teacher['full_name']) ?></option>
-                            <?php endforeach; ?>
+                            <?php endwhile; ?>
                         </select>
                     </label>
                 </div>
@@ -3286,11 +3812,19 @@ render_header($title, $tab, $user);
                 <label>Kelas Tujuan
                     <select name="target_class_id" required>
                         <option value="">Pilih Kelas</option>
-                        <?php foreach ($teachingClasses as $class): ?>
+                        <?php $__whileItems_64 = (
+$teachingClasses
+);
+$__whileKeys_64 = array_keys($__whileItems_64);
+$__whileIndex_64 = 0;
+while ($__whileIndex_64 < count($__whileKeys_64)) :
+    $__whileKey_64 = $__whileKeys_64[$__whileIndex_64];
+    $class = $__whileItems_64[$__whileKey_64];
+    ++$__whileIndex_64; ?>
                             <?php if ((int) $class['id'] !== $selectedTeachingClassId): ?>
                                 <option value="<?= (int) $class['id'] ?>"><?= e($class['class_name']) ?></option>
                             <?php endif; ?>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                 </label>
                 <div class="form-actions"><button class="button primary">Salin Mengajar</button><button type="button" class="button outline" data-close-teaching-dialog>Batal</button></div>
@@ -3504,8 +4038,24 @@ render_header($title, $tab, $user);
         <?php if ($activePeriodRow): ?>
             <form method="post" class="toolbar">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_academic_period_settings"><input type="hidden" name="return_tab" value="lembaga-settings">
-                <label>Tahun ajaran<select name="school_year" required><?php foreach ($availableSchoolYears as $schoolYearOption): ?><option value="<?= e($schoolYearOption) ?>" <?= $schoolYearOption === $activePeriodRow['school_year'] ? 'selected' : '' ?>><?= e($schoolYearOption) ?></option><?php endforeach; ?></select></label>
-                <label>Semester<select name="semester" id="active-semester" required><?php foreach ($periodRows as $periodOption): ?><option value="<?= e($periodOption['semester']) ?>" data-school-year="<?= e($periodOption['school_year']) ?>" <?= $periodOption['period_name'] === $activePeriodRow['period_name'] ? 'selected' : '' ?>><?= e($periodOption['semester']) ?></option><?php endforeach; ?></select></label>
+                <label>Tahun ajaran<select name="school_year" required><?php $__whileItems_65 = (
+$availableSchoolYears
+);
+$__whileKeys_65 = array_keys($__whileItems_65);
+$__whileIndex_65 = 0;
+while ($__whileIndex_65 < count($__whileKeys_65)) :
+    $__whileKey_65 = $__whileKeys_65[$__whileIndex_65];
+    $schoolYearOption = $__whileItems_65[$__whileKey_65];
+    ++$__whileIndex_65; ?><option value="<?= e($schoolYearOption) ?>" <?= $schoolYearOption === $activePeriodRow['school_year'] ? 'selected' : '' ?>><?= e($schoolYearOption) ?></option><?php endwhile; ?></select></label>
+                <label>Semester<select name="semester" id="active-semester" required><?php $__whileItems_66 = (
+$periodRows
+);
+$__whileKeys_66 = array_keys($__whileItems_66);
+$__whileIndex_66 = 0;
+while ($__whileIndex_66 < count($__whileKeys_66)) :
+    $__whileKey_66 = $__whileKeys_66[$__whileIndex_66];
+    $periodOption = $__whileItems_66[$__whileKey_66];
+    ++$__whileIndex_66; ?><option value="<?= e($periodOption['semester']) ?>" data-school-year="<?= e($periodOption['school_year']) ?>" <?= $periodOption['period_name'] === $activePeriodRow['period_name'] ? 'selected' : '' ?>><?= e($periodOption['semester']) ?></option><?php endwhile; ?></select></label>
                 <button class="button primary">Simpan periode aktif</button>
             </form>
             <script>
@@ -3540,9 +4090,17 @@ render_header($title, $tab, $user);
             <div class="form-grid">
                 <label>Kurikulum aktif
                     <select name="active_curriculum" required>
-                        <?php foreach (curriculum_options() as $curriculumOption): ?>
+                        <?php $__whileItems_67 = (
+curriculum_options()
+);
+$__whileKeys_67 = array_keys($__whileItems_67);
+$__whileIndex_67 = 0;
+while ($__whileIndex_67 < count($__whileKeys_67)) :
+    $__whileKey_67 = $__whileKeys_67[$__whileIndex_67];
+    $curriculumOption = $__whileItems_67[$__whileKey_67];
+    ++$__whileIndex_67; ?>
                             <option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     <small class="muted">Perubahan akan diterapkan ke semua kelas dan menyinkronkan mapelnya.</small>
                 </label>
@@ -3571,9 +4129,17 @@ render_header($title, $tab, $user);
                 <label>Induk<select id="subject-parent-group" name="parent_group"><option value="" <?= ($subjectToEdit['parent_group'] ?? '') === '' ? 'selected' : '' ?>>Kosong</option><option value="Agama" <?= ($subjectToEdit['parent_group'] ?? '') === 'Agama' ? 'selected' : '' ?>>Agama</option></select><small class="muted">Otomatis untuk SKI, Akidah, Akidah Akhlak, Al-Qur'an Hadist, dan Fiqih.</small></label>
                 <label>Kelompok<select name="curriculum_group"><option <?= ($subjectToEdit['curriculum_group'] ?? 'Intrakurikuler') === 'Intrakurikuler' ? 'selected' : '' ?>>Intrakurikuler</option><option <?= ($subjectToEdit['curriculum_group'] ?? '') === 'Madrasah' ? 'selected' : '' ?>>Madrasah</option><option <?= ($subjectToEdit['curriculum_group'] ?? '') === 'Muatan Lokal' ? 'selected' : '' ?>>Muatan Lokal</option></select></label>
                 <fieldset class="curriculum-checkboxes"><legend>Kurikulum berlaku</legend>
-                    <?php foreach (curriculum_options() as $curriculumOption): ?>
+                    <?php $__whileItems_68 = (
+curriculum_options()
+);
+$__whileKeys_68 = array_keys($__whileItems_68);
+$__whileIndex_68 = 0;
+while ($__whileIndex_68 < count($__whileKeys_68)) :
+    $__whileKey_68 = $__whileKeys_68[$__whileIndex_68];
+    $curriculumOption = $__whileItems_68[$__whileKey_68];
+    ++$__whileIndex_68; ?>
                         <label><input type="checkbox" name="curriculums[]" value="<?= e($curriculumOption) ?>" <?= in_array($curriculumOption, $subjectCurriculums, true) ? 'checked' : '' ?>> <?= e($curriculumOption) ?></label>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                     <small class="muted">Mapel Madrasah dan Muatan Lokal tetap dapat dipakai sebagai tambahan.</small>
                 </fieldset>
                 <label>Jurusan<input name="major" maxlength="100" required value="<?= e($subjectToEdit['major'] ?? 'UMUM') ?>"></label>
@@ -3618,9 +4184,17 @@ render_header($title, $tab, $user);
             <label for="subject-curriculum-filter">Kurikulum</label>
             <select id="subject-curriculum-filter">
                 <option value="all">Semua kurikulum</option>
-                <?php foreach (curriculum_options() as $curriculumOption): ?>
+                <?php $__whileItems_69 = (
+curriculum_options()
+);
+$__whileKeys_69 = array_keys($__whileItems_69);
+$__whileIndex_69 = 0;
+while ($__whileIndex_69 < count($__whileKeys_69)) :
+    $__whileKey_69 = $__whileKeys_69[$__whileIndex_69];
+    $curriculumOption = $__whileItems_69[$__whileKey_69];
+    ++$__whileIndex_69; ?>
                     <option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
             </select>
         </div>
         <div class="class-table-tools subject-no-print">
@@ -3630,9 +4204,17 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" id="export-subjects" type="button">Excel</button>
                 <label>Show
                     <select id="subject-page-size">
-                        <?php foreach ([10, 25, 50, 100] as $pageSize): ?>
+                        <?php $__whileItems_70 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_70 = array_keys($__whileItems_70);
+$__whileIndex_70 = 0;
+while ($__whileIndex_70 < count($__whileKeys_70)) :
+    $__whileKey_70 = $__whileKeys_70[$__whileIndex_70];
+    $pageSize = $__whileItems_70[$__whileKey_70];
+    ++$__whileIndex_70; ?>
                             <option value="<?= $pageSize ?>"><?= $pageSize ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     entries
                 </label>
@@ -3642,12 +4224,20 @@ render_header($title, $tab, $user);
             </label>
         </div>
         <div class="table-wrap"><table class="subject-data-table" id="subject-data-table"><thead><tr><th scope="col" data-sort-column="0" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan nomor">Nomor</th><th scope="col" data-sort-column="1" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan kode">Kode</th><th scope="col" data-sort-column="2" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan mata pelajaran">Mata Pelajaran</th><th scope="col" data-sort-column="3" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan induk">Induk</th><th scope="col" data-sort-column="4" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan kelompok">Kelompok</th><th scope="col" data-sort-column="5" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan jurusan">Jurusan</th><th scope="col" data-sort-column="6" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan JJM">JJM</th><th scope="col" data-sort-column="7" aria-sort="none" tabindex="0" aria-label="Urutkan berdasarkan urutan">Urutan</th><th scope="col">Aksi</th></tr></thead><tbody>
-        <?php foreach ($subjects as $subject): ?><tr data-subject-row data-curriculums="<?= e((string) $subject['curricula']) ?>"><td data-row-number></td><td><?= e($subject['subject_code']) ?></td><td class="name-cell"><?= e($subject['subject_name']) ?></td><td><?= e($subject['parent_group'] ?: '-') ?></td><td><?= e($subject['curriculum_group']) ?></td><td><?= e($subject['major']) ?></td><td><?= (int) $subject['weekly_hours'] ?: '-' ?></td><td><?= (int) $subject['sort_order'] ?></td><td><div class="inline-form">
+        <?php $__whileItems_71 = (
+$subjects
+);
+$__whileKeys_71 = array_keys($__whileItems_71);
+$__whileIndex_71 = 0;
+while ($__whileIndex_71 < count($__whileKeys_71)) :
+    $__whileKey_71 = $__whileKeys_71[$__whileIndex_71];
+    $subject = $__whileItems_71[$__whileKey_71];
+    ++$__whileIndex_71; ?><tr data-subject-row data-curriculums="<?= e((string) $subject['curricula']) ?>"><td data-row-number></td><td><?= e($subject['subject_code']) ?></td><td class="name-cell"><?= e($subject['subject_name']) ?></td><td><?= e($subject['parent_group'] ?: '-') ?></td><td><?= e($subject['curriculum_group']) ?></td><td><?= e($subject['major']) ?></td><td><?= (int) $subject['weekly_hours'] ?: '-' ?></td><td><?= (int) $subject['sort_order'] ?></td><td><div class="inline-form">
             <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="move_subject"><input type="hidden" name="return_tab" value="subjects"><input type="hidden" name="subject_id" value="<?= (int) $subject['id'] ?>"><input type="hidden" name="direction" value="up"><button class="button secondary" aria-label="Naikkan urutan">↑</button></form>
             <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="move_subject"><input type="hidden" name="return_tab" value="subjects"><input type="hidden" name="subject_id" value="<?= (int) $subject['id'] ?>"><input type="hidden" name="direction" value="down"><button class="button secondary" aria-label="Turunkan urutan">↓</button></form>
             <a class="button outline" href="index.php?tab=subjects&amp;edit_subject_id=<?= (int) $subject['id'] ?>">Ubah</a>
             <form method="post" onsubmit="return confirm('Hapus mata pelajaran ini? Mapel yang sudah memiliki penugasan tidak dapat dihapus.')"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete_subject"><input type="hidden" name="return_tab" value="subjects"><input type="hidden" name="subject_id" value="<?= (int) $subject['id'] ?>"><button class="button danger">Hapus</button></form>
-        </div></td></tr><?php endforeach; ?>
+        </div></td></tr><?php endwhile; ?>
         <tr id="subject-empty-row" class="subject-empty-row" hidden><td colspan="9">Tidak ada mata pelajaran yang cocok.</td></tr>
         </tbody></table></div>
         <div class="class-table-footer subject-no-print">
@@ -3830,9 +4420,18 @@ render_header($title, $tab, $user);
             <label for="class-grade-filter">Tingkat</label>
             <select id="class-grade-filter">
                 <option value="all" <?= $selectedClassGrade === 'all' ? 'selected' : '' ?>>Semua</option>
-                <?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?>
+                <?php $__whileItems_72 = (
+$gradeLabels
+);
+$__whileKeys_72 = array_keys($__whileItems_72);
+$__whileIndex_72 = 0;
+while ($__whileIndex_72 < count($__whileKeys_72)) :
+    $__whileKey_72 = $__whileKeys_72[$__whileIndex_72];
+    $gradeValue = $__whileKey_72;
+    $gradeLabel = $__whileItems_72[$gradeValue];
+    ++$__whileIndex_72; ?>
                     <option value="<?= $gradeValue ?>" <?= $selectedClassGrade === (string) $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
             </select>
         </div>
         <div class="class-table-tools class-no-print">
@@ -3842,9 +4441,17 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" id="export-classes" type="button">Excel</button>
                 <label>Show
                     <select id="class-page-size">
-                        <?php foreach ([10, 25, 50, 100] as $pageSize): ?>
+                        <?php $__whileItems_73 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_73 = array_keys($__whileItems_73);
+$__whileIndex_73 = 0;
+while ($__whileIndex_73 < count($__whileKeys_73)) :
+    $__whileKey_73 = $__whileKeys_73[$__whileIndex_73];
+    $pageSize = $__whileItems_73[$__whileKey_73];
+    ++$__whileIndex_73; ?>
                             <option value="<?= $pageSize ?>"><?= $pageSize ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     entries
                 </label>
@@ -3857,7 +4464,15 @@ render_header($title, $tab, $user);
             <table class="class-data-table" id="class-data-table">
                 <thead><tr><th>No</th><th>Nama Kelas</th><th>Jumlah Siswa</th><th>Wali Kelas</th><th>Tingkat</th><th>Jurusan</th><th>Jenis</th><th>Kurikulum</th><th>Aksi</th></tr></thead>
                 <tbody>
-                    <?php foreach ($classRows as $class): ?>
+                    <?php $__whileItems_74 = (
+$classRows
+);
+$__whileKeys_74 = array_keys($__whileItems_74);
+$__whileIndex_74 = 0;
+while ($__whileIndex_74 < count($__whileKeys_74)) :
+    $__whileKey_74 = $__whileKeys_74[$__whileIndex_74];
+    $class = $__whileItems_74[$__whileKey_74];
+    ++$__whileIndex_74; ?>
                         <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : ($class['curriculum'] === 'Kurikulum 2013' ? 'K13' : $class['curriculum']); ?>
                         <tr data-class-row data-grade-level="<?= (int) $class['grade_level'] ?>">
                             <td data-row-number></td>
@@ -3870,7 +4485,7 @@ render_header($title, $tab, $user);
                             <td><?= e($curriculumLabel) ?></td>
                             <td><a class="button class-edit-button" href="index.php?tab=classes&amp;edit_class_id=<?= (int) $class['id'] ?>">✎ Edit</a></td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                     <tr class="class-empty-row" id="class-empty-row" hidden><td colspan="9">Tidak ada data kelas.</td></tr>
                 </tbody>
             </table>
@@ -3893,10 +4508,27 @@ render_header($title, $tab, $user);
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="create_class"><input type="hidden" name="return_tab" value="classes">
             <div class="form-grid">
                 <label>Nama kelas<input name="class_name" maxlength="30" placeholder="VII-D" required></label>
-                <label>Tingkat<select name="grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
+                <label>Tingkat<select name="grade_level"><?php $__whileItems_75 = (
+$gradeLabels
+);
+$__whileKeys_75 = array_keys($__whileItems_75);
+$__whileIndex_75 = 0;
+while ($__whileIndex_75 < count($__whileKeys_75)) :
+    $__whileKey_75 = $__whileKeys_75[$__whileIndex_75];
+    $gradeValue = $__whileKey_75;
+    $gradeLabel = $__whileItems_75[$gradeValue];
+    ++$__whileIndex_75; ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
                 <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
-                <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
+                <label>Kurikulum<select name="curriculum"><?php $__whileItems_76 = (
+curriculum_options()
+);
+$__whileKeys_76 = array_keys($__whileItems_76);
+$__whileIndex_76 = 0;
+while ($__whileIndex_76 < count($__whileKeys_76)) :
+    $__whileKey_76 = $__whileKeys_76[$__whileIndex_76];
+    $curriculumOption = $__whileItems_76[$__whileKey_76];
+    ++$__whileIndex_76; ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endwhile; ?></select></label>
             </div>
             <div class="form-actions"><button class="button primary">Tambah kelas</button><button class="button outline" type="button" data-close-class-dialog>Batal</button></div>
         </form>
@@ -3907,12 +4539,29 @@ render_header($title, $tab, $user);
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="create_classes_bulk"><input type="hidden" name="return_tab" value="classes">
             <div class="form-grid">
-                <label>Tingkat<select name="grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
+                <label>Tingkat<select name="grade_level"><?php $__whileItems_77 = (
+$gradeLabels
+);
+$__whileKeys_77 = array_keys($__whileItems_77);
+$__whileIndex_77 = 0;
+while ($__whileIndex_77 < count($__whileKeys_77)) :
+    $__whileKey_77 = $__whileKeys_77[$__whileIndex_77];
+    $gradeValue = $__whileKey_77;
+    $gradeLabel = $__whileItems_77[$gradeValue];
+    ++$__whileIndex_77; ?><option value="<?= $gradeValue ?>"><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
                 <label>Rombel pertama<input name="first_section" maxlength="1" pattern="[A-Za-z]" placeholder="A" required></label>
                 <label>Rombel terakhir<input name="last_section" maxlength="1" pattern="[A-Za-z]" placeholder="D" required></label>
                 <label>Jurusan<input name="major" maxlength="100" value="UMUM" required></label>
                 <label>Jenis<select name="class_type"><option>Paket</option><option>Reguler</option><option>Unggulan</option></select></label>
-                <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
+                <label>Kurikulum<select name="curriculum"><?php $__whileItems_78 = (
+curriculum_options()
+);
+$__whileKeys_78 = array_keys($__whileItems_78);
+$__whileIndex_78 = 0;
+while ($__whileIndex_78 < count($__whileKeys_78)) :
+    $__whileKey_78 = $__whileKeys_78[$__whileIndex_78];
+    $curriculumOption = $__whileItems_78[$__whileKey_78];
+    ++$__whileIndex_78; ?><option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endwhile; ?></select></label>
             </div>
             <div class="form-actions"><button class="button primary">Buat rentang kelas</button><button class="button outline" type="button" data-close-class-dialog>Batal</button></div>
         </form>
@@ -3925,11 +4574,36 @@ render_header($title, $tab, $user);
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_class"><input type="hidden" name="return_tab" value="classes"><input type="hidden" name="class_id" value="<?= (int) $classToEdit['id'] ?>">
                 <div class="form-grid">
                     <label>Nama kelas<input name="class_name" maxlength="30" required value="<?= e($classToEdit['class_name']) ?>"></label>
-                    <label>Tingkat<select name="grade_level"><?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?><option value="<?= $gradeValue ?>" <?= (int) $classToEdit['grade_level'] === $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endforeach; ?></select></label>
-                    <label>Wali kelas<select name="teacher_id"><option value="0">Belum ditentukan</option><?php foreach ($teachers as $teacher): ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) $classToEdit['homeroom_id'] === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endforeach; ?></select></label>
+                    <label>Tingkat<select name="grade_level"><?php $__whileItems_79 = (
+$gradeLabels
+);
+$__whileKeys_79 = array_keys($__whileItems_79);
+$__whileIndex_79 = 0;
+while ($__whileIndex_79 < count($__whileKeys_79)) :
+    $__whileKey_79 = $__whileKeys_79[$__whileIndex_79];
+    $gradeValue = $__whileKey_79;
+    $gradeLabel = $__whileItems_79[$gradeValue];
+    ++$__whileIndex_79; ?><option value="<?= $gradeValue ?>" <?= (int) $classToEdit['grade_level'] === $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option><?php endwhile; ?></select></label>
+                    <label>Wali kelas<select name="teacher_id"><option value="0">Belum ditentukan</option><?php $__whileItems_80 = (
+$teachers
+);
+$__whileKeys_80 = array_keys($__whileItems_80);
+$__whileIndex_80 = 0;
+while ($__whileIndex_80 < count($__whileKeys_80)) :
+    $__whileKey_80 = $__whileKeys_80[$__whileIndex_80];
+    $teacher = $__whileItems_80[$__whileKey_80];
+    ++$__whileIndex_80; ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) $classToEdit['homeroom_id'] === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endwhile; ?></select></label>
                     <label>Jurusan<input name="major" maxlength="100" required value="<?= e($classToEdit['major']) ?>"></label>
                     <label>Jenis<select name="class_type"><option <?= $classToEdit['class_type'] === 'Paket' ? 'selected' : '' ?>>Paket</option><option <?= $classToEdit['class_type'] === 'Reguler' ? 'selected' : '' ?>>Reguler</option><option <?= $classToEdit['class_type'] === 'Unggulan' ? 'selected' : '' ?>>Unggulan</option></select></label>
-                    <label>Kurikulum<select name="curriculum"><?php foreach (curriculum_options() as $curriculumOption): ?><option value="<?= e($curriculumOption) ?>" <?= $classToEdit['curriculum'] === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endforeach; ?></select></label>
+                    <label>Kurikulum<select name="curriculum"><?php $__whileItems_81 = (
+curriculum_options()
+);
+$__whileKeys_81 = array_keys($__whileItems_81);
+$__whileIndex_81 = 0;
+while ($__whileIndex_81 < count($__whileKeys_81)) :
+    $__whileKey_81 = $__whileKeys_81[$__whileIndex_81];
+    $curriculumOption = $__whileItems_81[$__whileKey_81];
+    ++$__whileIndex_81; ?><option value="<?= e($curriculumOption) ?>" <?= $classToEdit['curriculum'] === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option><?php endwhile; ?></select></label>
                 </div>
                 <div class="form-actions"><button class="button primary">Simpan perubahan</button><a class="button outline" href="index.php?tab=classes">Batal</a></div>
             </form>
@@ -4083,9 +4757,18 @@ render_header($title, $tab, $user);
             <label for="coordinator-grade-filter">Tingkat</label>
             <select id="coordinator-grade-filter" name="grade_level">
                 <option value="all" <?= $coordinatorGrade === 'all' ? 'selected' : '' ?>>--Pilih--</option>
-                <?php foreach ($gradeLabels as $gradeValue => $gradeLabel): ?>
+                <?php $__whileItems_82 = (
+$gradeLabels
+);
+$__whileKeys_82 = array_keys($__whileItems_82);
+$__whileIndex_82 = 0;
+while ($__whileIndex_82 < count($__whileKeys_82)) :
+    $__whileKey_82 = $__whileKeys_82[$__whileIndex_82];
+    $gradeValue = $__whileKey_82;
+    $gradeLabel = $__whileItems_82[$gradeValue];
+    ++$__whileIndex_82; ?>
                     <option value="<?= $gradeValue ?>" <?= $coordinatorGrade === (string) $gradeValue ? 'selected' : '' ?>><?= e($gradeLabel) ?></option>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
             </select>
         </form>
         <div class="class-table-tools coordinator-table-tools class-no-print" data-table-tools="coordinator-data">
@@ -4095,9 +4778,17 @@ render_header($title, $tab, $user);
                 <button class="class-tool-button" type="button" data-table-export="coordinator-data">Excel</button>
                 <label>Show
                     <select data-table-size="coordinator-data">
-                        <?php foreach ([10, 25, 50, 100] as $pageSize): ?>
+                        <?php $__whileItems_83 = (
+[10, 25, 50, 100]
+);
+$__whileKeys_83 = array_keys($__whileItems_83);
+$__whileIndex_83 = 0;
+while ($__whileIndex_83 < count($__whileKeys_83)) :
+    $__whileKey_83 = $__whileKeys_83[$__whileIndex_83];
+    $pageSize = $__whileItems_83[$__whileKey_83];
+    ++$__whileIndex_83; ?>
                             <option value="<?= $pageSize ?>"><?= $pageSize ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     entries
                 </label>
@@ -4115,7 +4806,15 @@ render_header($title, $tab, $user);
                     <th data-sort-column="7">Koordinator</th><th>Aksi</th>
                 </tr></thead>
                 <tbody>
-                    <?php foreach ($coordinatorClasses as $class): ?>
+                    <?php $__whileItems_84 = (
+$coordinatorClasses
+);
+$__whileKeys_84 = array_keys($__whileItems_84);
+$__whileIndex_84 = 0;
+while ($__whileIndex_84 < count($__whileKeys_84)) :
+    $__whileKey_84 = $__whileKeys_84[$__whileIndex_84];
+    $class = $__whileItems_84[$__whileKey_84];
+    ++$__whileIndex_84; ?>
                         <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : ($class['curriculum'] === 'Kurikulum 2013' ? 'K13' : $class['curriculum']); ?>
                         <tr data-table-row>
                             <td data-row-number></td>
@@ -4148,7 +4847,7 @@ render_header($title, $tab, $user);
                                 </div>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                     <tr class="class-empty-row" data-table-empty><td colspan="9">Tidak ada data kelas.</td></tr>
                 </tbody>
             </table>
@@ -4172,9 +4871,17 @@ render_header($title, $tab, $user);
             <label>Koordinator
                 <select name="teacher_id" id="coordinator-dialog-teacher" required>
                     <option value="">Pilih koordinator</option>
-                    <?php foreach ($teachers as $teacher): ?>
+                    <?php $__whileItems_85 = (
+$teachers
+);
+$__whileKeys_85 = array_keys($__whileItems_85);
+$__whileIndex_85 = 0;
+while ($__whileIndex_85 < count($__whileKeys_85)) :
+    $__whileKey_85 = $__whileKeys_85[$__whileIndex_85];
+    $teacher = $__whileItems_85[$__whileKey_85];
+    ++$__whileIndex_85; ?>
                         <option value="<?= (int) $teacher['id'] ?>"><?= e($teacher['full_name']) ?></option>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                 </select>
             </label>
             <div class="form-actions"><button class="button primary" type="submit">Simpan</button></div>
@@ -4239,7 +4946,15 @@ render_header($title, $tab, $user);
     ]);
     $summaryStudents = $summaryStatement->fetchAll();
     $classReportSummary = [];
-    foreach ($classes as $class) {
+    $__whileItems_86 = (
+$classes
+    );
+    $__whileKeys_86 = array_keys($__whileItems_86);
+    $__whileIndex_86 = 0;
+    while ($__whileIndex_86 < count($__whileKeys_86)) {
+        $__whileKey_86 = $__whileKeys_86[$__whileIndex_86];
+        $class = $__whileItems_86[$__whileKey_86];
+        ++$__whileIndex_86;
         $classReportSummary[(int) $class['id']] = [
             'class' => $class,
             'homeroom_name' => '',
@@ -4250,7 +4965,15 @@ render_header($title, $tab, $user);
             'completed_scores' => 0,
         ];
     }
-    foreach ($summaryStudents as $studentRow) {
+    $__whileItems_87 = (
+$summaryStudents
+    );
+    $__whileKeys_87 = array_keys($__whileItems_87);
+    $__whileIndex_87 = 0;
+    while ($__whileIndex_87 < count($__whileKeys_87)) {
+        $__whileKey_87 = $__whileKeys_87[$__whileIndex_87];
+        $studentRow = $__whileItems_87[$__whileKey_87];
+        ++$__whileIndex_87;
         $summaryId = (int) $studentRow['class_id'];
         if (!isset($classReportSummary[$summaryId])) {
             continue;
@@ -4302,16 +5025,57 @@ render_header($title, $tab, $user);
         <form method="post" class="toolbar"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="create_period"><input type="hidden" name="return_tab" value="report-send"><label>Tahun pelajaran<input name="school_year" placeholder="2027/2028" pattern="\d{4}/\d{4}" required></label><label>Semester<select name="semester"><option>Ganjil</option><option>Genap</option></select></label><button class="button secondary">Buat periode aktif</button></form>
     </section>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-send"><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-send"><label>Periode<select name="period"><?php $__whileItems_88 = (
+$periods
+);
+$__whileKeys_88 = array_keys($__whileItems_88);
+$__whileIndex_88 = 0;
+while ($__whileIndex_88 < count($__whileKeys_88)) :
+    $__whileKey_88 = $__whileKeys_88[$__whileIndex_88];
+    $periodOption = $__whileItems_88[$__whileKey_88];
+    ++$__whileIndex_88; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>KELAS</th><th>WALI KELAS</th><th>JURUSAN</th><th>SEMESTER</th><th>PERSENTASE NILAI</th><th>JUMLAH SISWA</th><th>AKSI</th></tr></thead><tbody>
-        <?php $summaryIndex = 0; foreach ($classReportSummary as $summaryId => $summary): $summaryClass = $summary['class']; $summaryIndex++; $scorePercent = $summary['expected_scores'] > 0 ? 100 * $summary['completed_scores'] / $summary['expected_scores'] : 0; $allIssued = $summary['student_count'] > 0 && $summary['issued_count'] >= $summary['student_count']; ?><tr><td><?= $summaryIndex ?></td><td><?= e($summaryClass['class_name']) ?></td><td><?= e($summary['homeroom_name'] ?: 'Belum ditentukan') ?></td><td><?= e($summaryClass['major']) ?></td><td><?= e(substr($period, 12)) ?></td><td><?= e(number_format($scorePercent, 2, '.', '')) ?>%</td><td><?= (int) $summary['student_count'] ?></td><td><form method="post" style="display:inline"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports"><input type="hidden" name="return_tab" value="report-send"><input type="hidden" name="class_id" value="<?= (int) $summaryId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button primary" <?= $summary['ready_count'] === 0 || $allIssued ? 'disabled' : '' ?>><?= $allIssued ? 'Terkirim' : 'Kirim' ?></button></form> <a class="button outline" href="index.php?tab=report-send&amp;class_id=<?= (int) $summaryId ?>&amp;period=<?= rawurlencode($period) ?>">Rincian</a></td></tr><?php endforeach; ?>
+        <?php $summaryIndex = 0; $__whileItems_89 = (
+$classReportSummary
+);
+$__whileKeys_89 = array_keys($__whileItems_89);
+$__whileIndex_89 = 0;
+while ($__whileIndex_89 < count($__whileKeys_89)) :
+    $__whileKey_89 = $__whileKeys_89[$__whileIndex_89];
+    $summaryId = $__whileKey_89;
+    $summary = $__whileItems_89[$summaryId];
+    ++$__whileIndex_89; $summaryClass = $summary['class']; $summaryIndex++; $scorePercent = $summary['expected_scores'] > 0 ? 100 * $summary['completed_scores'] / $summary['expected_scores'] : 0; $allIssued = $summary['student_count'] > 0 && $summary['issued_count'] >= $summary['student_count']; ?><tr><td><?= $summaryIndex ?></td><td><?= e($summaryClass['class_name']) ?></td><td><?= e($summary['homeroom_name'] ?: 'Belum ditentukan') ?></td><td><?= e($summaryClass['major']) ?></td><td><?= e(substr($period, 12)) ?></td><td><?= e(number_format($scorePercent, 2, '.', '')) ?>%</td><td><?= (int) $summary['student_count'] ?></td><td><form method="post" style="display:inline"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports"><input type="hidden" name="return_tab" value="report-send"><input type="hidden" name="class_id" value="<?= (int) $summaryId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button primary" <?= $summary['ready_count'] === 0 || $allIssued ? 'disabled' : '' ?>><?= $allIssued ? 'Terkirim' : 'Kirim' ?></button></form> <a class="button outline" href="index.php?tab=report-send&amp;class_id=<?= (int) $summaryId ?>&amp;period=<?= rawurlencode($period) ?>">Rincian</a></td></tr><?php endwhile; ?>
         <?php if ($classReportSummary === []): ?><tr><td colspan="8" class="empty-state">Belum ada data kelas.</td></tr><?php endif; ?>
         </tbody></table></div>
     </section>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-send"><label>Rombongan belajar<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-send"><label>Rombongan belajar<select name="class_id"><?php $__whileItems_90 = (
+$classes
+);
+$__whileKeys_90 = array_keys($__whileItems_90);
+$__whileIndex_90 = 0;
+while ($__whileIndex_90 < count($__whileKeys_90)) :
+    $__whileKey_90 = $__whileKeys_90[$__whileIndex_90];
+    $class = $__whileItems_90[$__whileKey_90];
+    ++$__whileIndex_90; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_91 = (
+$periods
+);
+$__whileKeys_91 = array_keys($__whileItems_91);
+$__whileIndex_91 = 0;
+while ($__whileIndex_91 < count($__whileKeys_91)) :
+    $__whileKey_91 = $__whileKeys_91[$__whileIndex_91];
+    $periodOption = $__whileItems_91[$__whileKey_91];
+    ++$__whileIndex_91; ?><option <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <div class="table-wrap"><table><thead><tr><th>NIS</th><th>NAMA SISWA</th><th>PROGRES NILAI</th><th>VALIDASI WALI</th><th>STATUS RAPOR</th></tr></thead><tbody>
-        <?php foreach ($reportList as $row): ?><tr><td><?= e($row['nis']) ?></td><td class="name-cell"><?= e($row['full_name']) ?></td><td><?= (int) $row['completed'] ?> / <?= (int) $row['expected'] ?> mapel</td><td><span class="badge <?= (int) $row['details_validated'] === 1 && (int) $row['completed'] === (int) $row['expected'] ? 'green' : 'amber' ?>"><?= (int) $row['details_validated'] === 1 && (int) $row['completed'] === (int) $row['expected'] ? 'Lengkap' : 'Menunggu' ?></span></td><td><?= $row['report_id'] ? '<span class="badge green">Terbit</span>' : '<span class="badge gray">Belum terbit</span>' ?></td></tr><?php endforeach; ?>
+        <?php $__whileItems_92 = (
+$reportList
+);
+$__whileKeys_92 = array_keys($__whileItems_92);
+$__whileIndex_92 = 0;
+while ($__whileIndex_92 < count($__whileKeys_92)) :
+    $__whileKey_92 = $__whileKeys_92[$__whileIndex_92];
+    $row = $__whileItems_92[$__whileKey_92];
+    ++$__whileIndex_92; ?><tr><td><?= e($row['nis']) ?></td><td class="name-cell"><?= e($row['full_name']) ?></td><td><?= (int) $row['completed'] ?> / <?= (int) $row['expected'] ?> mapel</td><td><span class="badge <?= (int) $row['details_validated'] === 1 && (int) $row['completed'] === (int) $row['expected'] ? 'green' : 'amber' ?>"><?= (int) $row['details_validated'] === 1 && (int) $row['completed'] === (int) $row['expected'] ? 'Lengkap' : 'Menunggu' ?></span></td><td><?= $row['report_id'] ? '<span class="badge green">Terbit</span>' : '<span class="badge gray">Belum terbit</span>' ?></td></tr><?php endwhile; ?>
         </tbody></table></div>
         <form method="post" class="form-actions"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports"><input type="hidden" name="return_tab" value="report-send"><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button primary">Terbitkan &amp; kunci rapor kelas</button></form>
     </section>
@@ -4349,28 +5113,84 @@ render_header($title, $tab, $user);
     ?>
     <div class="page-heading"><div><h2>Data Ekstrakurikuler</h2><p>Kelola kegiatan ekstrakurikuler dan pembina untuk periode terpilih.</p></div></div>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-extracurricular"><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
-        <form method="post" class="toolbar"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_extracurricular_activity"><input type="hidden" name="return_tab" value="report-extracurricular"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><label>Kode kegiatan<input name="activity_code" maxlength="15" required></label><label>Nama ekstra<input name="activity_name" maxlength="100" required></label><label>Pembina<select name="teacher_id"><option value="0">Belum ditentukan</option><?php foreach ($teachers as $teacher): ?><option value="<?= (int) $teacher['id'] ?>"><?= e($teacher['full_name']) ?></option><?php endforeach; ?></select></label><button class="button primary">Tambah</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-extracurricular"><label>Periode<select name="period"><?php $__whileItems_93 = (
+$periods
+);
+$__whileKeys_93 = array_keys($__whileItems_93);
+$__whileIndex_93 = 0;
+while ($__whileIndex_93 < count($__whileKeys_93)) :
+    $__whileKey_93 = $__whileKeys_93[$__whileIndex_93];
+    $periodOption = $__whileItems_93[$__whileKey_93];
+    ++$__whileIndex_93; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="post" class="toolbar"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_extracurricular_activity"><input type="hidden" name="return_tab" value="report-extracurricular"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><label>Kode kegiatan<input name="activity_code" maxlength="15" required></label><label>Nama ekstra<input name="activity_name" maxlength="100" required></label><label>Pembina<select name="teacher_id"><option value="0">Belum ditentukan</option><?php $__whileItems_94 = (
+$teachers
+);
+$__whileKeys_94 = array_keys($__whileItems_94);
+$__whileIndex_94 = 0;
+while ($__whileIndex_94 < count($__whileKeys_94)) :
+    $__whileKey_94 = $__whileKeys_94[$__whileIndex_94];
+    $teacher = $__whileItems_94[$__whileKey_94];
+    ++$__whileIndex_94; ?><option value="<?= (int) $teacher['id'] ?>"><?= e($teacher['full_name']) ?></option><?php endwhile; ?></select></label><button class="button primary">Tambah</button></form>
         <div class="table-wrap"><table><thead><tr><th>NAMA EKSTRA</th><th>PEMBINA</th><th>AKSI</th></tr></thead><tbody>
-        <?php foreach ($coordinatorRows as $row): $editFormId = 'edit-extra-' . (int) $row['id']; $deleteFormId = 'delete-extra-' . (int) $row['id']; ?><tr>
+        <?php $__whileItems_95 = (
+$coordinatorRows
+);
+$__whileKeys_95 = array_keys($__whileItems_95);
+$__whileIndex_95 = 0;
+while ($__whileIndex_95 < count($__whileKeys_95)) :
+    $__whileKey_95 = $__whileKeys_95[$__whileIndex_95];
+    $row = $__whileItems_95[$__whileKey_95];
+    ++$__whileIndex_95; $editFormId = 'edit-extra-' . (int) $row['id']; $deleteFormId = 'delete-extra-' . (int) $row['id']; ?><tr>
             <td><form id="<?= e($editFormId) ?>" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_extracurricular_activity"><input type="hidden" name="return_tab" value="report-extracurricular"><input type="hidden" name="activity_id" value="<?= (int) $row['id'] ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"></form><input form="<?= e($editFormId) ?>" name="activity_code" maxlength="15" value="<?= e($row['activity_code']) ?>" aria-label="Kode kegiatan" required style="width:100px"><input form="<?= e($editFormId) ?>" name="activity_name" maxlength="100" value="<?= e($row['activity_name']) ?>" aria-label="Nama kegiatan" required style="width:min(280px,100%)"></td>
-            <td><select form="<?= e($editFormId) ?>" name="teacher_id"><option value="0">Belum ditentukan</option><?php foreach ($teachers as $teacher): ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) ($row['teacher_id'] ?? 0) === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endforeach; ?></select></td>
+            <td><select form="<?= e($editFormId) ?>" name="teacher_id"><option value="0">Belum ditentukan</option><?php $__whileItems_96 = (
+$teachers
+);
+$__whileKeys_96 = array_keys($__whileItems_96);
+$__whileIndex_96 = 0;
+while ($__whileIndex_96 < count($__whileKeys_96)) :
+    $__whileKey_96 = $__whileKeys_96[$__whileIndex_96];
+    $teacher = $__whileItems_96[$__whileKey_96];
+    ++$__whileIndex_96; ?><option value="<?= (int) $teacher['id'] ?>" <?= (int) ($row['teacher_id'] ?? 0) === (int) $teacher['id'] ? 'selected' : '' ?>><?= e($teacher['full_name']) ?></option><?php endwhile; ?></select></td>
             <td><button class="button secondary" form="<?= e($editFormId) ?>">Simpan</button><form id="<?= e($deleteFormId) ?>" method="post" style="display:inline"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete_activity"><input type="hidden" name="return_tab" value="report-extracurricular"><input type="hidden" name="activity_id" value="<?= (int) $row['id'] ?>"></form><button class="button danger" form="<?= e($deleteFormId) ?>" onclick="return confirm('Hapus kegiatan ini?')">Hapus</button></td>
-        </tr><?php endforeach; ?>
+        </tr><?php endwhile; ?>
         <?php if ($coordinatorRows === []): ?><tr><td colspan="3" class="empty-state">Belum ada data ekstrakurikuler.</td></tr><?php endif; ?>
         </tbody></table></div>
     </section>
     <details class="report-print-advanced"><summary>Pengaturan ekstrakurikuler pada rapor per siswa</summary>
     <div class="page-heading"><div><h2>Ekstrakurikuler pada rapor siswa</h2><p>Kelola kegiatan yang ditampilkan pada rapor tiap siswa.</p></div></div>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-extracurricular"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-extracurricular"><label>Kelas<select name="class_id"><?php $__whileItems_97 = (
+$classes
+);
+$__whileKeys_97 = array_keys($__whileItems_97);
+$__whileIndex_97 = 0;
+while ($__whileIndex_97 < count($__whileKeys_97)) :
+    $__whileKey_97 = $__whileKeys_97[$__whileIndex_97];
+    $class = $__whileItems_97[$__whileKey_97];
+    ++$__whileIndex_97; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_98 = (
+$periods
+);
+$__whileKeys_98 = array_keys($__whileItems_98);
+$__whileIndex_98 = 0;
+while ($__whileIndex_98 < count($__whileKeys_98)) :
+    $__whileKey_98 = $__whileKeys_98[$__whileIndex_98];
+    $periodOption = $__whileItems_98[$__whileKey_98];
+    ++$__whileIndex_98; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <div class="table-wrap"><table><thead><tr><th>NIS</th><th>NAMA</th><th>EKSTRAKURIKULER</th><th>VALIDASI</th><th>AKSI</th></tr></thead><tbody>
-        <?php foreach ($extracurricularRows as $row): $extraFormId = 'extra-report-' . (int) $row['id']; ?><tr>
+        <?php $__whileItems_99 = (
+$extracurricularRows
+);
+$__whileKeys_99 = array_keys($__whileItems_99);
+$__whileIndex_99 = 0;
+while ($__whileIndex_99 < count($__whileKeys_99)) :
+    $__whileKey_99 = $__whileKeys_99[$__whileIndex_99];
+    $row = $__whileItems_99[$__whileKey_99];
+    ++$__whileIndex_99; $extraFormId = 'extra-report-' . (int) $row['id']; ?><tr>
             <td><?= e($row['nis']) ?></td><td class="name-cell"><?= e($row['full_name']) ?></td>
             <td><form id="<?= e($extraFormId) ?>" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_report_extracurricular"><input type="hidden" name="return_tab" value="report-extracurricular"><input type="hidden" name="student_id" value="<?= (int) $row['id'] ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><input name="extracurricular" maxlength="180" value="<?= e($row['extracurricular'] ?? '') ?>" aria-label="Ekstrakurikuler <?= e($row['full_name']) ?>" <?= $row['report_id'] ? 'disabled' : '' ?> style="width:220px"></form></td>
             <td><span class="badge <?= (int) ($row['is_validated'] ?? 0) === 1 ? 'green' : 'amber' ?>"><?= $row['detail_id'] ? ((int) $row['is_validated'] === 1 ? 'Valid' : 'Perlu validasi') : 'Belum dibuat' ?></span></td>
             <td><button class="button secondary" form="<?= e($extraFormId) ?>" <?= $row['report_id'] || !$row['detail_id'] ? 'disabled' : '' ?>>Simpan</button><?= $row['report_id'] ? ' <span class="muted">Terkunci</span>' : '' ?></td>
-        </tr><?php endforeach; ?>
+        </tr><?php endwhile; ?>
         <?php if ($extracurricularRows === []): ?><tr><td colspan="5" class="empty-state">Tidak ada siswa aktif untuk kelas dan periode ini.</td></tr><?php endif; ?>
         </tbody></table></div>
         <p class="muted">Perubahan ekstrakurikuler membatalkan validasi rapor siswa; wali kelas perlu memvalidasi ulang sebelum rapor diterbitkan.</p>
@@ -4408,11 +5228,28 @@ render_header($title, $tab, $user);
     ?>
     <div class="page-heading"><div><h2>Data KKM Tingkat</h2><p>Atur nilai ketuntasan dan predikat tiap tingkat untuk Kurikulum 2013.</p></div></div>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Periode<select name="period"><?php $__whileItems_100 = (
+$periods
+);
+$__whileKeys_100 = array_keys($__whileItems_100);
+$__whileIndex_100 = 0;
+while ($__whileIndex_100 < count($__whileKeys_100)) :
+    $__whileKey_100 = $__whileKeys_100[$__whileIndex_100];
+    $periodOption = $__whileItems_100[$__whileKey_100];
+    ++$__whileIndex_100; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <?php if ($levelKkmRows === []): ?><div class="notice">Belum ada tingkat dengan rombongan belajar Kurikulum 2013.</div><?php else: ?>
         <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_level_kkm"><input type="hidden" name="return_tab" value="report-kkm"><input type="hidden" name="academic_period" value="<?= e($period) ?>">
             <div class="table-wrap"><table><thead><tr><th>NOMOR</th><th>TINGKATAN</th><th>KKM</th><th>PREDIKAT</th><th>AKSI</th></tr></thead><tbody>
-            <?php foreach ($levelKkmRows as $index => $row): $gradeLevel = (int) $row['grade_level']; ?><tr><td><?= $index + 1 ?></td><td><?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= $gradeLevel ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td><td><input name="predicate[<?= $gradeLevel ?>]" maxlength="30" value="<?= e($row['predicate'] ?? '') ?>" aria-label="Predikat tingkat <?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?>" style="width:120px"></td><td><button class="button primary" name="grade_level" value="<?= $gradeLevel ?>">Simpan</button></td></tr><?php endforeach; ?>
+            <?php $__whileItems_101 = (
+$levelKkmRows
+);
+$__whileKeys_101 = array_keys($__whileItems_101);
+$__whileIndex_101 = 0;
+while ($__whileIndex_101 < count($__whileKeys_101)) :
+    $__whileKey_101 = $__whileKeys_101[$__whileIndex_101];
+    $index = $__whileKey_101;
+    $row = $__whileItems_101[$index];
+    ++$__whileIndex_101; $gradeLevel = (int) $row['grade_level']; ?><tr><td><?= $index + 1 ?></td><td><?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= $gradeLevel ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td><td><input name="predicate[<?= $gradeLevel ?>]" maxlength="30" value="<?= e($row['predicate'] ?? '') ?>" aria-label="Predikat tingkat <?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?>" style="width:120px"></td><td><button class="button primary" name="grade_level" value="<?= $gradeLevel ?>">Simpan</button></td></tr><?php endwhile; ?>
             </tbody></table></div>
         </form>
         <?php endif; ?>
@@ -4420,10 +5257,34 @@ render_header($title, $tab, $user);
     <details class="report-print-advanced"><summary>Pengaturan lanjutan: KKM mata pelajaran</summary>
     <div class="page-heading"><div><h2>KKM Mata Pelajaran</h2><p>Pengaturan lanjutan untuk batas ketuntasan per kelas dan periode.</p></div></div>
     <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Kelas<select name="class_id"><?php $__whileItems_102 = (
+$classes
+);
+$__whileKeys_102 = array_keys($__whileItems_102);
+$__whileIndex_102 = 0;
+while ($__whileIndex_102 < count($__whileKeys_102)) :
+    $__whileKey_102 = $__whileKeys_102[$__whileIndex_102];
+    $class = $__whileItems_102[$__whileKey_102];
+    ++$__whileIndex_102; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_103 = (
+$periods
+);
+$__whileKeys_103 = array_keys($__whileItems_103);
+$__whileIndex_103 = 0;
+while ($__whileIndex_103 < count($__whileKeys_103)) :
+    $__whileKey_103 = $__whileKeys_103[$__whileIndex_103];
+    $periodOption = $__whileItems_103[$__whileKey_103];
+    ++$__whileIndex_103; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_kkm"><input type="hidden" name="return_tab" value="report-kkm"><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>">
             <div class="table-wrap"><table><thead><tr><th>MATA PELAJARAN</th><th>KELOMPOK</th><th>KKM (0–100)</th></tr></thead><tbody>
-            <?php foreach ($kkmRows as $row): ?><tr><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= e($row['curriculum_group']) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= (int) $row['id'] ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td></tr><?php endforeach; ?>
+            <?php $__whileItems_104 = (
+$kkmRows
+);
+$__whileKeys_104 = array_keys($__whileItems_104);
+$__whileIndex_104 = 0;
+while ($__whileIndex_104 < count($__whileKeys_104)) :
+    $__whileKey_104 = $__whileKeys_104[$__whileIndex_104];
+    $row = $__whileItems_104[$__whileKey_104];
+    ++$__whileIndex_104; ?><tr><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= e($row['curriculum_group']) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= (int) $row['id'] ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td></tr><?php endwhile; ?>
             <?php if ($kkmRows === []): ?><tr><td colspan="3" class="empty-state">Belum ada mapel yang terhubung ke kelas ini.</td></tr><?php endif; ?>
             </tbody></table></div>
             <?php if ($kkmRows !== []): ?><div class="form-actions"><button class="button primary">Simpan KKM</button></div><?php endif; ?>
@@ -4504,16 +5365,57 @@ render_header($title, $tab, $user);
     <div class="page-heading"><div><h2>Kirim Rata-Rata Nilai Rapor</h2></div></div>
     <section class="panel">
         <div class="panel-head"><div><h3>Ringkasan nilai per semester</h3></div><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports_all"><input type="hidden" name="return_tab" value="report-average"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button primary" onclick="return confirm('Terbitkan dan kunci semua rapor yang siap pada periode terpilih?')">Kirim Semua</button></form></div>
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-average"><label>Periode untuk kirim semua<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Pilih Periode</button></form>
+        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-average"><label>Periode untuk kirim semua<select name="period"><?php $__whileItems_105 = (
+$periods
+);
+$__whileKeys_105 = array_keys($__whileItems_105);
+$__whileIndex_105 = 0;
+while ($__whileIndex_105 < count($__whileKeys_105)) :
+    $__whileKey_105 = $__whileKeys_105[$__whileIndex_105];
+    $periodOption = $__whileItems_105[$__whileKey_105];
+    ++$__whileIndex_105; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Pilih Periode</button></form>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>TAHUN AJARAN</th><th>SEMESTER</th><th>JUMLAH SISWA</th><th>RATA-RATA NILAI</th><th>NILAI MAX</th><th>NILAI MIN</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>
-        <?php foreach ($averageSummary as $index => $summary): $summaryReady = (int) $summary['student_count'] > 0 && (int) $summary['sent_count'] >= (int) $summary['student_count']; ?><tr><td><?= $index + 1 ?></td><td><?= e($summary['school_year']) ?></td><td><?= e($summary['semester']) ?></td><td><?= (int) $summary['student_count'] ?></td><td><?= $summary['average_score'] !== null ? e(number_format((float) $summary['average_score'], 2, ',', '.')) : '—' ?></td><td><?= $summary['max_score'] !== null ? e(number_format((float) $summary['max_score'], 2, ',', '.')) : '—' ?></td><td><?= $summary['min_score'] !== null ? e(number_format((float) $summary['min_score'], 2, ',', '.')) : '—' ?></td><td><span class="badge <?= $summaryReady ? 'green' : 'amber' ?>"><?= $summaryReady ? 'Terkirim' : 'Belum dikirim' ?></span></td><td><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports_all"><input type="hidden" name="return_tab" value="report-average"><input type="hidden" name="academic_period" value="<?= e($summary['period_name']) ?>"><button class="button secondary" onclick="return confirm('Terbitkan dan kunci rapor yang siap pada periode ini?')" <?= $summaryReady ? 'disabled' : '' ?>>Kirim</button></form></td></tr><?php endforeach; ?>
+        <?php $__whileItems_106 = (
+$averageSummary
+);
+$__whileKeys_106 = array_keys($__whileItems_106);
+$__whileIndex_106 = 0;
+while ($__whileIndex_106 < count($__whileKeys_106)) :
+    $__whileKey_106 = $__whileKeys_106[$__whileIndex_106];
+    $index = $__whileKey_106;
+    $summary = $__whileItems_106[$index];
+    ++$__whileIndex_106; $summaryReady = (int) $summary['student_count'] > 0 && (int) $summary['sent_count'] >= (int) $summary['student_count']; ?><tr><td><?= $index + 1 ?></td><td><?= e($summary['school_year']) ?></td><td><?= e($summary['semester']) ?></td><td><?= (int) $summary['student_count'] ?></td><td><?= $summary['average_score'] !== null ? e(number_format((float) $summary['average_score'], 2, ',', '.')) : '—' ?></td><td><?= $summary['max_score'] !== null ? e(number_format((float) $summary['max_score'], 2, ',', '.')) : '—' ?></td><td><?= $summary['min_score'] !== null ? e(number_format((float) $summary['min_score'], 2, ',', '.')) : '—' ?></td><td><span class="badge <?= $summaryReady ? 'green' : 'amber' ?>"><?= $summaryReady ? 'Terkirim' : 'Belum dikirim' ?></span></td><td><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="issue_reports_all"><input type="hidden" name="return_tab" value="report-average"><input type="hidden" name="academic_period" value="<?= e($summary['period_name']) ?>"><button class="button secondary" onclick="return confirm('Terbitkan dan kunci rapor yang siap pada periode ini?')" <?= $summaryReady ? 'disabled' : '' ?>>Kirim</button></form></td></tr><?php endwhile; ?>
         <?php if ($averageSummary === []): ?><tr><td colspan="9" class="empty-state">Belum ada periode akademik.</td></tr><?php endif; ?>
         </tbody></table></div>
     </section>
     <div class="page-heading"><div><h2>Rincian rata-rata per kelas</h2><p>Perbandingan nilai akhir dan KKM mata pelajaran.</p></div></div>
-    <section class="panel"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-average"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+    <section class="panel"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-average"><label>Kelas<select name="class_id"><?php $__whileItems_107 = (
+$classes
+);
+$__whileKeys_107 = array_keys($__whileItems_107);
+$__whileIndex_107 = 0;
+while ($__whileIndex_107 < count($__whileKeys_107)) :
+    $__whileKey_107 = $__whileKeys_107[$__whileIndex_107];
+    $class = $__whileItems_107[$__whileKey_107];
+    ++$__whileIndex_107; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_108 = (
+$periods
+);
+$__whileKeys_108 = array_keys($__whileItems_108);
+$__whileIndex_108 = 0;
+while ($__whileIndex_108 < count($__whileKeys_108)) :
+    $__whileKey_108 = $__whileKeys_108[$__whileIndex_108];
+    $periodOption = $__whileItems_108[$__whileKey_108];
+    ++$__whileIndex_108; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <div class="table-wrap"><table><thead><tr><th>NIS</th><th>NAMA</th><th>MATA PELAJARAN</th><th>RATA-RATA</th><th>STATUS KKM</th></tr></thead><tbody>
-        <?php foreach ($averageRows as $row): $score = $row['average_score'] !== null ? (float) $row['average_score'] : null; $kkm = $row['kkm'] !== null ? (float) $row['kkm'] : null; ?><tr><td><?= e($row['nis']) ?></td><td><?= e($row['full_name']) ?></td><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= $score !== null ? e(number_format($score, 1, ',', '.')) : '—' ?></td><td><?php if ($kkm === null): ?><span class="badge gray">KKM belum diatur</span><?php else: ?><span class="badge <?= $score !== null && $score >= $kkm ? 'green' : 'amber' ?>"><?= $score !== null && $score >= $kkm ? 'Tuntas' : 'Belum tuntas' ?></span><?php endif; ?></td></tr><?php endforeach; ?>
+        <?php $__whileItems_109 = (
+$averageRows
+);
+$__whileKeys_109 = array_keys($__whileItems_109);
+$__whileIndex_109 = 0;
+while ($__whileIndex_109 < count($__whileKeys_109)) :
+    $__whileKey_109 = $__whileKeys_109[$__whileIndex_109];
+    $row = $__whileItems_109[$__whileKey_109];
+    ++$__whileIndex_109; $score = $row['average_score'] !== null ? (float) $row['average_score'] : null; $kkm = $row['kkm'] !== null ? (float) $row['kkm'] : null; ?><tr><td><?= e($row['nis']) ?></td><td><?= e($row['full_name']) ?></td><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= $score !== null ? e(number_format($score, 1, ',', '.')) : '—' ?></td><td><?php if ($kkm === null): ?><span class="badge gray">KKM belum diatur</span><?php else: ?><span class="badge <?= $score !== null && $score >= $kkm ? 'green' : 'amber' ?>"><?= $score !== null && $score >= $kkm ? 'Tuntas' : 'Belum tuntas' ?></span><?php endif; ?></td></tr><?php endwhile; ?>
         <?php if ($averageRows === []): ?><tr><td colspan="5" class="empty-state">Belum ada nilai tervalidasi pada kelas dan periode ini.</td></tr><?php endif; ?>
         </tbody></table></div>
     </section>
@@ -4559,10 +5461,43 @@ render_header($title, $tab, $user);
     }
     ?>
     <div class="page-heading"><div><h2>Status Nilai</h2></div></div>
-    <section class="panel"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-status"><label>Tingkat<select name="grade_level"><option value="">--Pilih--</option><?php foreach ($gradeLabels as $grade => $label): ?><option value="<?= $grade ?>" <?= $grade === $statusGrade ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label><label>Kelas<select name="class_id" <?= $statusGrade === 0 ? 'disabled' : '' ?>><option value="">Semua kelas</option><?php foreach ($statusClasses as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form>
+    <section class="panel"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-status"><label>Tingkat<select name="grade_level"><option value="">--Pilih--</option><?php $__whileItems_110 = (
+$gradeLabels
+);
+$__whileKeys_110 = array_keys($__whileItems_110);
+$__whileIndex_110 = 0;
+while ($__whileIndex_110 < count($__whileKeys_110)) :
+    $__whileKey_110 = $__whileKeys_110[$__whileIndex_110];
+    $grade = $__whileKey_110;
+    $label = $__whileItems_110[$grade];
+    ++$__whileIndex_110; ?><option value="<?= $grade ?>" <?= $grade === $statusGrade ? 'selected' : '' ?>><?= e($label) ?></option><?php endwhile; ?></select></label><label>Kelas<select name="class_id" <?= $statusGrade === 0 ? 'disabled' : '' ?>><option value="">Semua kelas</option><?php $__whileItems_111 = (
+$statusClasses
+);
+$__whileKeys_111 = array_keys($__whileItems_111);
+$__whileIndex_111 = 0;
+while ($__whileIndex_111 < count($__whileKeys_111)) :
+    $__whileKey_111 = $__whileKeys_111[$__whileIndex_111];
+    $class = $__whileItems_111[$__whileKey_111];
+    ++$__whileIndex_111; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_112 = (
+$periods
+);
+$__whileKeys_112 = array_keys($__whileItems_112);
+$__whileIndex_112 = 0;
+while ($__whileIndex_112 < count($__whileKeys_112)) :
+    $__whileKey_112 = $__whileKeys_112[$__whileIndex_112];
+    $periodOption = $__whileItems_112[$__whileKey_112];
+    ++$__whileIndex_112; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
         <?php if ($statusGrade === 0): ?><div class="notice warning">Silakan pilih tingkat</div><?php elseif ($classId === 0): ?><div class="notice warning">Silakan pilih kelas</div><?php else: ?>
         <div class="table-wrap"><table><thead><tr><th>MATA PELAJARAN</th><th>GURU</th><th>SISWA</th><th>DRAFT</th><th>DIKIRIM</th><th>VALID</th><th>TERKUNCI</th><th>STATUS</th></tr></thead><tbody>
-        <?php foreach ($statusRows as $row): $received = (int) $row['submitted_count'] + (int) $row['validated_count'] + (int) $row['locked_count']; ?><tr><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= e($row['teacher_name'] ?? 'Belum ditugaskan') ?></td><td><?= $row['assignment_id'] ? $received . ' / ' . (int) $row['student_count'] : '—' ?></td><td><?= (int) $row['draft_count'] ?></td><td><?= (int) $row['submitted_count'] ?></td><td><?= (int) $row['validated_count'] ?></td><td><?= (int) $row['locked_count'] ?></td><td><span class="badge <?= !$row['assignment_id'] ? 'red' : ($received >= (int) $row['student_count'] && (int) $row['student_count'] > 0 ? 'green' : 'amber') ?>"><?= !$row['assignment_id'] ? 'Belum ditugaskan' : ($received >= (int) $row['student_count'] && (int) $row['student_count'] > 0 ? 'Lengkap' : 'Menunggu') ?></span></td></tr><?php endforeach; ?>
+        <?php $__whileItems_113 = (
+$statusRows
+);
+$__whileKeys_113 = array_keys($__whileItems_113);
+$__whileIndex_113 = 0;
+while ($__whileIndex_113 < count($__whileKeys_113)) :
+    $__whileKey_113 = $__whileKeys_113[$__whileIndex_113];
+    $row = $__whileItems_113[$__whileKey_113];
+    ++$__whileIndex_113; $received = (int) $row['submitted_count'] + (int) $row['validated_count'] + (int) $row['locked_count']; ?><tr><td class="name-cell"><?= e($row['subject_name']) ?></td><td><?= e($row['teacher_name'] ?? 'Belum ditugaskan') ?></td><td><?= $row['assignment_id'] ? $received . ' / ' . (int) $row['student_count'] : '—' ?></td><td><?= (int) $row['draft_count'] ?></td><td><?= (int) $row['submitted_count'] ?></td><td><?= (int) $row['validated_count'] ?></td><td><?= (int) $row['locked_count'] ?></td><td><span class="badge <?= !$row['assignment_id'] ? 'red' : ($received >= (int) $row['student_count'] && (int) $row['student_count'] > 0 ? 'green' : 'amber') ?>"><?= !$row['assignment_id'] ? 'Belum ditugaskan' : ($received >= (int) $row['student_count'] && (int) $row['student_count'] > 0 ? 'Lengkap' : 'Menunggu') ?></span></td></tr><?php endwhile; ?>
         <?php if ($statusRows === []): ?><tr><td colspan="8" class="empty-state">Belum ada mata pelajaran pada kelas ini.</td></tr><?php endif; ?>
         </tbody></table></div>
         <?php endif; ?>
@@ -4604,7 +5539,12 @@ render_header($title, $tab, $user);
                AND g.status IN (\'validated\', \'locked\')
              ORDER BY sub.curriculum_group, sub.sort_order, sub.subject_name'
         );
-        foreach ($printStudents as &$printStudent) {
+        $__whileKeys_114 = array_keys($printStudents);
+        $__whileIndex_114 = 0;
+        while ($__whileIndex_114 < count($__whileKeys_114)) {
+            $__whileKey_114 = $__whileKeys_114[$__whileIndex_114];
+            $printStudent =& $printStudents[$__whileKey_114];
+            ++$__whileIndex_114;
             $gradeStatement->execute([
                 'student_id' => $printStudent['student_id'],
                 'grade_period' => $period,
@@ -4615,7 +5555,15 @@ render_header($title, $tab, $user);
     }
     $requestedStudentId = (int) ($_GET['student_id'] ?? 0);
     $selectedPrintStudent = null;
-    foreach ($printStudents as $candidateStudent) {
+    $__whileItems_115 = (
+$printStudents
+    );
+    $__whileKeys_115 = array_keys($__whileItems_115);
+    $__whileIndex_115 = 0;
+    while ($__whileIndex_115 < count($__whileKeys_115)) {
+        $__whileKey_115 = $__whileKeys_115[$__whileIndex_115];
+        $candidateStudent = $__whileItems_115[$__whileKey_115];
+        ++$__whileIndex_115;
         if ((int) $candidateStudent['student_id'] === $requestedStudentId) {
             $selectedPrintStudent = $candidateStudent;
             break;
@@ -4657,13 +5605,38 @@ render_header($title, $tab, $user);
     ?>
     <link rel="stylesheet" href="../assets/rapor-print.css?v=1">
     <div class="page-heading no-print"><div><h2>Cetak rapor</h2><p>Pratinjau cetak hanya tersedia untuk rapor yang sudah diterbitkan.</p></div><button type="button" class="button primary" onclick="window.print()" <?= $pagesToPrint === [] ? 'disabled' : '' ?>>Cetak / Simpan PDF</button></div>
-    <section class="panel no-print"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-print"><label>Kelas<select name="class_id"><?php foreach ($classes as $class): ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endforeach; ?></select></label><label>Periode<select name="period"><?php foreach ($periods as $periodOption): ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endforeach; ?></select></label><button class="button outline">Tampilkan</button></form></section>
+    <section class="panel no-print"><form method="get" class="toolbar"><input type="hidden" name="tab" value="report-print"><label>Kelas<select name="class_id"><?php $__whileItems_116 = (
+$classes
+);
+$__whileKeys_116 = array_keys($__whileItems_116);
+$__whileIndex_116 = 0;
+while ($__whileIndex_116 < count($__whileKeys_116)) :
+    $__whileKey_116 = $__whileKeys_116[$__whileIndex_116];
+    $class = $__whileItems_116[$__whileKey_116];
+    ++$__whileIndex_116; ?><option value="<?= (int) $class['id'] ?>" <?= (int) $class['id'] === $classId ? 'selected' : '' ?>><?= e($class['class_name']) ?></option><?php endwhile; ?></select></label><label>Periode<select name="period"><?php $__whileItems_117 = (
+$periods
+);
+$__whileKeys_117 = array_keys($__whileItems_117);
+$__whileIndex_117 = 0;
+while ($__whileIndex_117 < count($__whileKeys_117)) :
+    $__whileKey_117 = $__whileKeys_117[$__whileIndex_117];
+    $periodOption = $__whileItems_117[$__whileKey_117];
+    ++$__whileIndex_117; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form></section>
     <?php if ($printStudents === []): ?>
         <div class="notice no-print">Belum ada rapor terbit untuk kelas dan periode yang dipilih. Gunakan menu Kirim Nilai setelah semua syarat validasi terpenuhi.</div>
     <?php else: ?>
         <section class="panel no-print"><div class="panel-head"><div><h3>Daftar rapor terbit</h3><p>Pilih siswa untuk melihat dan mencetak rapornya.</p></div><a class="button outline" href="index.php?tab=report-print&amp;class_id=<?= $classId ?>&amp;period=<?= e(urlencode($period)) ?>&amp;student_id=all">Tampilkan semua rapor</a></div>
             <div class="table-wrap"><table><thead><tr><th>#</th><th>NIS</th><th>NAMA SISWA</th><th>AKSI</th></tr></thead><tbody>
-            <?php foreach ($printStudents as $index => $printStudent): ?><tr><td><?= $index + 1 ?></td><td><?= e($printStudent['nis']) ?></td><td class="name-cell"><?= e($printStudent['full_name']) ?></td><td><a class="button primary" href="index.php?tab=report-print&amp;class_id=<?= $classId ?>&amp;period=<?= rawurlencode($period) ?>&amp;student_id=<?= (int) $printStudent['student_id'] ?>">Cetak rapor</a></td></tr><?php endforeach; ?>
+            <?php $__whileItems_118 = (
+$printStudents
+);
+$__whileKeys_118 = array_keys($__whileItems_118);
+$__whileIndex_118 = 0;
+while ($__whileIndex_118 < count($__whileKeys_118)) :
+    $__whileKey_118 = $__whileKeys_118[$__whileIndex_118];
+    $index = $__whileKey_118;
+    $printStudent = $__whileItems_118[$index];
+    ++$__whileIndex_118; ?><tr><td><?= $index + 1 ?></td><td><?= e($printStudent['nis']) ?></td><td class="name-cell"><?= e($printStudent['full_name']) ?></td><td><a class="button primary" href="index.php?tab=report-print&amp;class_id=<?= $classId ?>&amp;period=<?= rawurlencode($period) ?>&amp;student_id=<?= (int) $printStudent['student_id'] ?>">Cetak rapor</a></td></tr><?php endwhile; ?>
             </tbody></table></div>
         </section>
     <?php endif; ?>

@@ -3,8 +3,24 @@
         <?php if ($activePeriodRow): ?>
             <form method="post" class="toolbar">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_academic_period_settings"><input type="hidden" name="return_tab" value="lembaga-settings">
-                <label>Tahun ajaran<select name="school_year" required><?php foreach ($availableSchoolYears as $schoolYearOption): ?><option value="<?= e($schoolYearOption) ?>" <?= $schoolYearOption === $activePeriodRow['school_year'] ? 'selected' : '' ?>><?= e($schoolYearOption) ?></option><?php endforeach; ?></select></label>
-                <label>Semester<select name="semester" id="active-semester" required><?php foreach ($periodRows as $periodOption): ?><option value="<?= e($periodOption['semester']) ?>" data-school-year="<?= e($periodOption['school_year']) ?>" <?= $periodOption['period_name'] === $activePeriodRow['period_name'] ? 'selected' : '' ?>><?= e($periodOption['semester']) ?></option><?php endforeach; ?></select></label>
+                <label>Tahun ajaran<select name="school_year" required><?php $__whileItems_0 = (
+$availableSchoolYears
+);
+$__whileKeys_0 = array_keys($__whileItems_0);
+$__whileIndex_0 = 0;
+while ($__whileIndex_0 < count($__whileKeys_0)) :
+    $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+    $schoolYearOption = $__whileItems_0[$__whileKey_0];
+    ++$__whileIndex_0; ?><option value="<?= e($schoolYearOption) ?>" <?= $schoolYearOption === $activePeriodRow['school_year'] ? 'selected' : '' ?>><?= e($schoolYearOption) ?></option><?php endwhile; ?></select></label>
+                <label>Semester<select name="semester" id="active-semester" required><?php $__whileItems_1 = (
+$periodRows
+);
+$__whileKeys_1 = array_keys($__whileItems_1);
+$__whileIndex_1 = 0;
+while ($__whileIndex_1 < count($__whileKeys_1)) :
+    $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+    $periodOption = $__whileItems_1[$__whileKey_1];
+    ++$__whileIndex_1; ?><option value="<?= e($periodOption['semester']) ?>" data-school-year="<?= e($periodOption['school_year']) ?>" <?= $periodOption['period_name'] === $activePeriodRow['period_name'] ? 'selected' : '' ?>><?= e($periodOption['semester']) ?></option><?php endwhile; ?></select></label>
                 <button class="button primary">Simpan periode aktif</button>
             </form>
             <script>
@@ -38,9 +54,17 @@
             <div class="form-grid">
                 <label>Kurikulum aktif
                     <select name="active_curriculum" required>
-                        <?php foreach (curriculum_options() as $curriculumOption): ?>
+                        <?php $__whileItems_2 = (
+curriculum_options()
+);
+$__whileKeys_2 = array_keys($__whileItems_2);
+$__whileIndex_2 = 0;
+while ($__whileIndex_2 < count($__whileKeys_2)) :
+    $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+    $curriculumOption = $__whileItems_2[$__whileKey_2];
+    ++$__whileIndex_2; ?>
                             <option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </select>
                     <small class="muted">Perubahan akan diterapkan ke semua kelas dan menyinkronkan mapelnya.</small>
                 </label>

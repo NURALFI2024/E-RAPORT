@@ -23,7 +23,15 @@ while ($account = array_shift($accounts)) {
     $targetIds[(int) $account['id']] = true;
 }
 
-foreach ($allAccounts as $account) {
+$__whileItems_0 = (
+$allAccounts
+);
+$__whileKeys_0 = array_keys($__whileItems_0);
+$__whileIndex_0 = 0;
+while ($__whileIndex_0 < count($__whileKeys_0)) {
+    $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+    $account = $__whileItems_0[$__whileKey_0];
+    ++$__whileIndex_0;
     if (!isset($targetIds[(int) $account['id']])) {
         $usedUsernames[mb_strtolower((string) $account['username'])] = true;
     }
@@ -68,7 +76,15 @@ try {
          WHERE id = :id'
     );
 
-    foreach ($accounts as $account) {
+    $__whileItems_1 = (
+$accounts
+    );
+    $__whileKeys_1 = array_keys($__whileItems_1);
+    $__whileIndex_1 = 0;
+    while ($__whileIndex_1 < count($__whileKeys_1)) {
+        $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+        $account = $__whileItems_1[$__whileKey_1];
+        ++$__whileIndex_1;
         $temporaryUsername = '__tmp_' . bin2hex(random_bytes(8)) . '_' . (int) $account['id'];
         $temporaryStatement->execute([
             'username' => $temporaryUsername,
@@ -77,7 +93,15 @@ try {
     }
 
     $updatedCount = 0;
-    foreach ($accounts as $account) {
+    $__whileItems_2 = (
+$accounts
+    );
+    $__whileKeys_2 = array_keys($__whileItems_2);
+    $__whileIndex_2 = 0;
+    while ($__whileIndex_2 < count($__whileKeys_2)) {
+        $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+        $account = $__whileItems_2[$__whileKey_2];
+        ++$__whileIndex_2;
         $fullName = trim((string) $account['full_name']);
         $name = $nameWithoutTitle($fullName);
         if ($name === '') {

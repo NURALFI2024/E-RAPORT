@@ -37,7 +37,12 @@ function rapor_load_students(PDO $pdo, int $classId, string $period, ?int $stude
            AND g.status IN (\'validated\', \'locked\')
          ORDER BY sub.curriculum_group, sub.sort_order, sub.subject_name'
     );
-    foreach ($students as &$student) {
+    $__whileKeys_0 = array_keys($students);
+    $__whileIndex_0 = 0;
+    while ($__whileIndex_0 < count($__whileKeys_0)) {
+        $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+        $student =& $students[$__whileKey_0];
+        ++$__whileIndex_0;
         $gradeStatement->execute(['student_id' => $student['student_id'], 'grade_period' => $period]);
         $student['grades'] = $gradeStatement->fetchAll();
     }
@@ -80,13 +85,29 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
     }
     $indonesianMonths = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     ?>
-    <?php foreach ($pagesToPrint as $printStudent): ?>
+    <?php $__whileItems_1 = (
+$pagesToPrint
+);
+$__whileKeys_1 = array_keys($__whileItems_1);
+$__whileIndex_1 = 0;
+while ($__whileIndex_1 < count($__whileKeys_1)) :
+    $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+    $printStudent = $__whileItems_1[$__whileKey_1];
+    ++$__whileIndex_1; ?>
         <?php
         // Kelompok PAI selalu di urutan pertama: Al Qur'an Hadis, Akidah Akhlak, Fikih, SKI.
         $religiousGrades = [];
         $otherGrades = [];
         $reportTotalScore = 0;
-        foreach ($printStudent['grades'] as $grade) {
+        $__whileItems_2 = (
+$printStudent['grades']
+        );
+        $__whileKeys_2 = array_keys($__whileItems_2);
+        $__whileIndex_2 = 0;
+        while ($__whileIndex_2 < count($__whileKeys_2)) {
+            $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+            $grade = $__whileItems_2[$__whileKey_2];
+            ++$__whileIndex_2;
             if ($grade['average_score'] !== null) {
                 $reportTotalScore += (int) round((float) $grade['average_score']);
             }
@@ -97,7 +118,16 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
             }
         }
         $religiousRank = static function (string $name): int {
-            foreach (['/qur/i', '/a(k|q)idah/i', '/fi(k|q)/i', '/sejarah|ski/i'] as $rank => $pattern) {
+            $__whileItems_3 = (
+['/qur/i', '/a(k|q)idah/i', '/fi(k|q)/i', '/sejarah|ski/i']
+            );
+            $__whileKeys_3 = array_keys($__whileItems_3);
+            $__whileIndex_3 = 0;
+            while ($__whileIndex_3 < count($__whileKeys_3)) {
+                $__whileKey_3 = $__whileKeys_3[$__whileIndex_3];
+                $rank = $__whileKey_3;
+                $pattern = $__whileItems_3[$rank];
+                ++$__whileIndex_3;
                 if (preg_match($pattern, $name)) {
                     return $rank;
                 }
@@ -110,7 +140,15 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
 
         // Format isian: "Banjari:Sangat Baik, Futsal:Baik"
         $activityRows = [];
-        foreach (preg_split('/[;,\r\n]+/', (string) ($printStudent['extracurricular'] ?? '')) as $item) {
+        $__whileItems_4 = (
+preg_split('/[;,\r\n]+/', (string) ($printStudent['extracurricular'] ?? ''))
+        );
+        $__whileKeys_4 = array_keys($__whileItems_4);
+        $__whileIndex_4 = 0;
+        while ($__whileIndex_4 < count($__whileKeys_4)) {
+            $__whileKey_4 = $__whileKeys_4[$__whileIndex_4];
+            $item = $__whileItems_4[$__whileKey_4];
+            ++$__whileIndex_4;
             $item = trim($item);
             if ($item === '') {
                 continue;
@@ -182,13 +220,30 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
                 <?php $subjectNumber = 0; ?>
                 <?php if ($religiousGrades !== []): $subjectNumber = 1; ?>
                     <tr><td class="rapor-number" rowspan="<?= count($religiousGrades) + 1 ?>">1</td><td>Pendidikan Agama Islam</td><td></td><td></td></tr>
-                    <?php foreach ($religiousGrades as $index => $grade): ?>
+                    <?php $__whileItems_5 = (
+$religiousGrades
+);
+$__whileKeys_5 = array_keys($__whileItems_5);
+$__whileIndex_5 = 0;
+while ($__whileIndex_5 < count($__whileKeys_5)) :
+    $__whileKey_5 = $__whileKeys_5[$__whileIndex_5];
+    $index = $__whileKey_5;
+    $grade = $__whileItems_5[$index];
+    ++$__whileIndex_5; ?>
                         <tr><td><?= chr(65 + $index) ?>. <?= e($grade['subject_name']) ?></td><td class="rapor-score"><?= $grade['average_score'] !== null ? (int) round((float) $grade['average_score']) : '' ?></td><td class="rapor-competency" dir="auto"><?= e($grade['achievement_note']) ?></td></tr>
-                    <?php endforeach; ?>
+                    <?php endwhile; ?>
                 <?php endif; ?>
-                <?php foreach ($otherGrades as $grade): ?>
+                <?php $__whileItems_6 = (
+$otherGrades
+);
+$__whileKeys_6 = array_keys($__whileItems_6);
+$__whileIndex_6 = 0;
+while ($__whileIndex_6 < count($__whileKeys_6)) :
+    $__whileKey_6 = $__whileKeys_6[$__whileIndex_6];
+    $grade = $__whileItems_6[$__whileKey_6];
+    ++$__whileIndex_6; ?>
                     <tr><td class="rapor-number"><?= ++$subjectNumber ?></td><td><?= e($grade['subject_name']) ?></td><td class="rapor-score"><?= $grade['average_score'] !== null ? (int) round((float) $grade['average_score']) : '' ?></td><td class="rapor-competency"><?= e($grade['achievement_note']) ?></td></tr>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
                     <tr class="rapor-total"><td colspan="2">Jumlah</td><td class="rapor-score"><?= $reportTotalScore ?></td><td></td></tr>
                 </tbody>
             </table>
@@ -202,9 +257,18 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
                 <colgroup><col style="width:27pt"><col style="width:156pt"><col style="width:81pt"><col></colgroup>
                 <thead><tr><th>No</th><th>Kegiatan Ekstrakurikuler</th><th>Nilai</th><th>Keterangan</th></tr></thead>
                 <tbody>
-                <?php foreach ($activityRows as $index => [$activityName, $predicate, $description]): ?>
+                <?php $__whileItems_7 = (
+$activityRows
+);
+$__whileKeys_7 = array_keys($__whileItems_7);
+$__whileIndex_7 = 0;
+while ($__whileIndex_7 < count($__whileKeys_7)) :
+    $__whileKey_7 = $__whileKeys_7[$__whileIndex_7];
+    $index = $__whileKey_7;
+    [$activityName, $predicate, $description] = $__whileItems_7[$index];
+    ++$__whileIndex_7; ?>
                     <tr><th><?= $index + 1 ?></th><td class="rapor-bold"><?= e($activityName) ?></td><td class="rapor-center"><?= e($predicate) ?></td><td><?= e($description) ?></td></tr>
-                <?php endforeach; ?>
+                <?php endwhile; ?>
                 </tbody>
             </table>
             <h2 class="rapor-section">Prestasi</h2>
@@ -239,7 +303,7 @@ function rapor_render_pages(PDO $pdo, array $pagesToPrint, int $classId, string 
             <?php if ($printFooter !== ''): ?><p class="rapor-note"><?= e($printFooter) ?></p><?php endif; ?>
             <footer class="rapor-footer"><span><?= e($pageLabel) ?></span><span>Halaman 2</span></footer>
         </article>
-    <?php endforeach; ?>
+    <?php endwhile; ?>
     <?php if ($pagesToPrint !== []): ?>
         <script src="../assets/qrcode.js"></script>
         <script>

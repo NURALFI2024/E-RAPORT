@@ -35,7 +35,15 @@ function rdm_backup_tables(): array
 function create_rdm_backup(PDO $pdo): array
 {
     $tables = [];
-    foreach (rdm_backup_tables() as $table) {
+    $__whileItems_0 = (
+rdm_backup_tables()
+    );
+    $__whileKeys_0 = array_keys($__whileItems_0);
+    $__whileIndex_0 = 0;
+    while ($__whileIndex_0 < count($__whileKeys_0)) {
+        $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+        $table = $__whileItems_0[$__whileKey_0];
+        ++$__whileIndex_0;
         $tables[$table] = $pdo->query('SELECT * FROM `' . $table . '`')->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -86,7 +94,8 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
 
     $providedTables = array_keys($backupTables);
     $legacyTables = [];
-    foreach ([
+    $__whileItems_1 = (
+[
         'school_profile',
         'app_settings',
         'subject_curricula',
@@ -98,14 +107,29 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
         'class_coordinators',
         'extracurricular_coordinators',
         'report_level_kkm',
-    ] as $optionalTable) {
+    ]
+    );
+    $__whileKeys_1 = array_keys($__whileItems_1);
+    $__whileIndex_1 = 0;
+    while ($__whileIndex_1 < count($__whileKeys_1)) {
+        $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+        $optionalTable = $__whileItems_1[$__whileKey_1];
+        ++$__whileIndex_1;
         if (!array_key_exists($optionalTable, $backupTables)) {
             $legacyTables[$optionalTable] = true;
             $backupTables[$optionalTable] = [];
         }
     }
     $expectedTables = $tableOrder;
-    foreach (array_keys($legacyTables) as $legacyTable) {
+    $__whileItems_2 = (
+array_keys($legacyTables)
+    );
+    $__whileKeys_2 = array_keys($__whileItems_2);
+    $__whileIndex_2 = 0;
+    while ($__whileIndex_2 < count($__whileKeys_2)) {
+        $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+        $legacyTable = $__whileItems_2[$__whileKey_2];
+        ++$__whileIndex_2;
         $expectedTables = array_values(array_diff($expectedTables, [$legacyTable]));
     }
     sort($providedTables);
@@ -115,14 +139,31 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
     }
 
     $columnsByTable = [];
-    foreach ($tableOrder as $table) {
+    $__whileItems_3 = (
+$tableOrder
+    );
+    $__whileKeys_3 = array_keys($__whileItems_3);
+    $__whileIndex_3 = 0;
+    while ($__whileIndex_3 < count($__whileKeys_3)) {
+        $__whileKey_3 = $__whileKeys_3[$__whileIndex_3];
+        $table = $__whileItems_3[$__whileKey_3];
+        ++$__whileIndex_3;
         if (!is_array($backupTables[$table])) {
             throw new InvalidArgumentException('Data tabel ' . $table . ' pada backup tidak valid.');
         }
         $columns = $pdo->query('SHOW COLUMNS FROM `' . $table . '`')->fetchAll(PDO::FETCH_COLUMN);
         $expectedColumns = $columns;
         sort($expectedColumns);
-        foreach ($backupTables[$table] as $rowIndex => $row) {
+        $__whileItems_4 = (
+$backupTables[$table]
+        );
+        $__whileKeys_4 = array_keys($__whileItems_4);
+        $__whileIndex_4 = 0;
+        while ($__whileIndex_4 < count($__whileKeys_4)) {
+            $__whileKey_4 = $__whileKeys_4[$__whileIndex_4];
+            $rowIndex = $__whileKey_4;
+            $row = $__whileItems_4[$rowIndex];
+            ++$__whileIndex_4;
             if (!is_array($row)) {
                 throw new InvalidArgumentException('Baris data pada tabel ' . $table . ' tidak valid.');
             }
@@ -137,12 +178,28 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
             if ($unexpectedColumns !== [] || $unsupportedMissingColumns !== []) {
                 throw new InvalidArgumentException('Kolom pada tabel ' . $table . ' tidak cocok dengan database.');
             }
-            foreach ($missingColumns as $column) {
+            $__whileItems_5 = (
+$missingColumns
+            );
+            $__whileKeys_5 = array_keys($__whileItems_5);
+            $__whileIndex_5 = 0;
+            while ($__whileIndex_5 < count($__whileKeys_5)) {
+                $__whileKey_5 = $__whileKeys_5[$__whileIndex_5];
+                $column = $__whileItems_5[$__whileKey_5];
+                ++$__whileIndex_5;
                 $row[$column] = $table === 'subjects' && $column === 'parent_group'
                     ? subject_parent_group((string) ($row['subject_name'] ?? ''))
                     : $legacyColumnDefaults[$table][$column];
             }
-            foreach ($row as $value) {
+            $__whileItems_6 = (
+$row
+            );
+            $__whileKeys_6 = array_keys($__whileItems_6);
+            $__whileIndex_6 = 0;
+            while ($__whileIndex_6 < count($__whileKeys_6)) {
+                $__whileKey_6 = $__whileKeys_6[$__whileIndex_6];
+                $value = $__whileItems_6[$__whileKey_6];
+                ++$__whileIndex_6;
                 if ($value !== null && !is_scalar($value)) {
                     throw new InvalidArgumentException('Nilai data pada tabel ' . $table . ' tidak valid.');
                 }
@@ -154,10 +211,26 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
 
     try {
         $pdo->beginTransaction();
-        foreach (array_reverse($tableOrder) as $table) {
+        $__whileItems_7 = (
+array_reverse($tableOrder)
+        );
+        $__whileKeys_7 = array_keys($__whileItems_7);
+        $__whileIndex_7 = 0;
+        while ($__whileIndex_7 < count($__whileKeys_7)) {
+            $__whileKey_7 = $__whileKeys_7[$__whileIndex_7];
+            $table = $__whileItems_7[$__whileKey_7];
+            ++$__whileIndex_7;
             $pdo->exec('DELETE FROM `' . $table . '`');
         }
-        foreach ($tableOrder as $table) {
+        $__whileItems_8 = (
+$tableOrder
+        );
+        $__whileKeys_8 = array_keys($__whileItems_8);
+        $__whileIndex_8 = 0;
+        while ($__whileIndex_8 < count($__whileKeys_8)) {
+            $__whileKey_8 = $__whileKeys_8[$__whileIndex_8];
+            $table = $__whileItems_8[$__whileKey_8];
+            ++$__whileIndex_8;
             $columns = $columnsByTable[$table];
             if ($backupTables[$table] === []) {
                 continue;
@@ -165,7 +238,15 @@ function restore_rdm_backup(PDO $pdo, array $backup): void
             $quotedColumns = '`' . implode('`,`', $columns) . '`';
             $placeholders = implode(',', array_fill(0, count($columns), '?'));
             $insert = $pdo->prepare('INSERT INTO `' . $table . '` (' . $quotedColumns . ') VALUES (' . $placeholders . ')');
-            foreach ($backupTables[$table] as $row) {
+            $__whileItems_9 = (
+$backupTables[$table]
+            );
+            $__whileKeys_9 = array_keys($__whileItems_9);
+            $__whileIndex_9 = 0;
+            while ($__whileIndex_9 < count($__whileKeys_9)) {
+                $__whileKey_9 = $__whileKeys_9[$__whileIndex_9];
+                $row = $__whileItems_9[$__whileKey_9];
+                ++$__whileIndex_9;
                 $values = array_map(static fn(string $column): mixed => $row[$column], $columns);
                 $insert->execute($values);
             }

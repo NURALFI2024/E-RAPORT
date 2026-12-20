@@ -406,69 +406,6 @@ tr:last-child td{border-bottom:0}
 @media(max-width:520px){.institution-profile-side{grid-template-columns:1fr}}
 @media print{body{background:#fff}.sidebar,.topbar,.footer,.no-print{display:none!important}.main-content{margin:0}.page-body{padding:0;max-width:none}.report-paper{border:0;padding:0;max-width:none}.print-only{display:block}.report-paper table th,.report-paper table td{font-size:10px;padding:7px}}
 @media print{.operator-report-paper{page-break-after:always;break-after:page}.operator-report-paper:last-child{page-break-after:auto;break-after:auto}.operator-signature{justify-content:flex-end}.operator-report-footer{text-align:center}}
-.operator-report-page{position:relative;display:flex;flex-direction:column;width:210mm;max-width:100%;min-height:297mm;margin:20px auto;padding:14mm 12mm 12mm;overflow:visible;border:1px solid var(--line);background:#fff;color:#111;font:11px/1.3 Arial,sans-serif}
-.operator-report-page>*:not(.operator-report-seal):not(.report-watermark){position:relative;z-index:1}
-.operator-report-seal{position:absolute;z-index:0;top:82mm;left:50%;width:92mm;transform:translateX(-50%);opacity:.08;pointer-events:none}
-.operator-report-seal img{display:block;width:100%;height:auto}
-.operator-report-page .report-watermark{position:absolute;top:47%;z-index:0;transform:rotate(-28deg);color:#26384b;opacity:.035;font-size:30px}
-.operator-report-letterhead{display:grid;grid-template-columns:27mm 1fr;align-items:center;min-height:30mm;text-align:center}
-.operator-report-letterhead>img{width:24mm;height:24mm;object-fit:contain}
-.operator-report-letterhead p,.operator-report-letterhead h2{margin:0}
-.operator-report-letterhead .operator-report-ministry{font-size:12px;font-weight:700}
-.operator-report-letterhead h2{margin:2px 0;font-size:16px}
-.operator-report-letterhead p:not(.operator-report-ministry){font-size:10px;font-style:italic}
-.operator-report-double-rule{height:3px;margin:2mm 0;border-top:2px solid #222;border-bottom:1px solid #222}
-.operator-report-identities{display:grid;grid-template-columns:1fr 1fr;gap:14mm;padding:2mm 1mm;font-size:10px}
-.operator-report-identity-column{display:grid;gap:1.6mm}
-.operator-report-identity-column>div{display:grid;grid-template-columns:25mm 4mm 1fr;gap:1mm}
-.operator-report-identity-column b{font-weight:400}
-.operator-report-title{text-align:center;margin:5mm 0 4mm;font-size:15px}
-.operator-report-grades,.operator-report-grid-table{position:relative;width:100%;border-collapse:collapse;table-layout:fixed;white-space:normal}
-.operator-report-grades{font-size:9px;line-height:1.25}
-.operator-report-grades .report-col-number{width:6mm}
-.operator-report-grades .report-col-subject{width:48mm}
-.operator-report-grades .report-col-score{width:18mm}
-.operator-report-grades .report-col-competency{width:auto}
-.operator-report-grades th,.operator-report-grades td,.operator-report-grid-table th,.operator-report-grid-table td{padding:1.5mm;border:1px solid #222;color:#111;font-size:inherit;white-space:normal}
-.operator-report-grades th,.operator-report-grid-table th{text-align:center;font-weight:700;letter-spacing:0}
-.operator-report-grades td:first-child{text-align:center}
-.operator-report-grades .operator-report-score{text-align:center}
-.operator-report-grades .operator-report-subject-group{font-weight:700}
-.operator-report-grades .operator-report-total td{font-weight:700}
-.operator-report-page-footer{display:flex;justify-content:space-between;margin-top:auto;padding-top:5mm;font-size:9px}
-.operator-report-page-second{padding-top:18mm}
-.operator-report-section-title{margin:3mm 0 1mm;font-size:13px}
-.operator-report-grid-table{font-size:10px}
-.operator-report-grid-table tbody tr{height:8mm}
-.operator-report-achievements tbody tr{height:9mm}
-.operator-report-attendance th{text-align:left}
-.operator-report-attendance th:first-child{width:40%}
-.operator-report-attendance td:nth-child(2){width:15%;text-align:center}
-.operator-report-attendance td:nth-child(3){width:45%}
-.operator-report-note-box{min-height:20mm;padding:2mm;border:1px solid #222;font-size:10px}
-.operator-report-note-box p{margin:0 0 1mm}
-.operator-report-parent-note{min-height:18mm}
-.operator-report-graduation{margin-top:3mm;padding:2mm;border:1px solid #222;font-size:10px}
-.operator-report-signatures{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin:7mm 8mm 0;font-size:10px}
-.operator-report-parent-signature,.operator-report-homeroom-signature{min-height:24mm}
-.operator-report-parent-signature span{display:block;width:65%;margin-top:15mm;border-bottom:1px solid #222}
-.operator-report-head-signature{display:flex;justify-content:center;margin-top:3mm;font-size:10px}
-.operator-report-head-signature>div{min-width:55mm;text-align:center}
-.operator-report-signature-date{margin-top:2mm;text-align:center;font-size:9px}
-@media print{
-    @page{size:A4 portrait;margin:0}
-    .operator-report-page{width:210mm;max-width:none;height:297mm;min-height:297mm;margin:0;padding:14mm 12mm 12mm;border:0;page-break-after:always;break-after:page}
-    .operator-report-page:last-child{page-break-after:auto;break-after:auto}
-    .operator-report-page-first{padding-top:10mm;padding-bottom:8mm}
-    .operator-report-page-second{padding-top:18mm}
-    .operator-report-page-first .operator-report-letterhead{min-height:26mm}
-    .operator-report-page-first .operator-report-double-rule{margin:1mm 0}
-    .operator-report-page-first .operator-report-identities{padding:1mm}
-    .operator-report-page-first .operator-report-title{margin:3mm 0 2mm}
-    .operator-report-page-first .operator-report-grades th,.operator-report-page-first .operator-report-grades td{padding:.8mm}
-    .operator-report-page-first .operator-report-total td{border-bottom:1px solid #222}
-    .operator-report-grades tr,.operator-report-grid-table tr{page-break-inside:avoid;break-inside:avoid}
-}
 .teaching-page-heading{align-items:center;margin-bottom:14px}
 .teaching-page-heading h2{margin:0 0 3px;color:#344a65;font-size:16px;letter-spacing:0}
 .teaching-page-heading p{margin:0;color:#8b96a3;font-size:10px}

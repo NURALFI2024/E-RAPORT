@@ -2282,7 +2282,10 @@ render_header($title, $tab, $user);
                 <th scope="col">Aksi</th>
             </tr></thead><tbody>
             <?php foreach ($students as $index => $student): ?>
-                <?php $studentPhoto = student_photo_url(is_string($student['photo_path']) ? $student['photo_path'] : null); ?>
+                <?php $studentPhoto = student_photo_url(
+                    is_string($student['photo_path']) ? $student['photo_path'] : null,
+                    (string) $student['gender']
+                ); ?>
                 <tr data-table-row>
                     <td data-row-number><?= $index + 1 ?></td>
                     <td><?php if ($studentPhoto !== null): ?><img class="student-table-photo" src="<?= e($studentPhoto) ?>" alt="Foto <?= e($student['full_name']) ?>"><?php else: ?><span class="student-photo-placeholder" aria-label="Foto belum tersedia"></span><?php endif; ?></td>
@@ -2333,7 +2336,10 @@ render_header($title, $tab, $user);
         </form>
     </dialog>
     <?php foreach ($students as $student): ?>
-        <?php $studentPhoto = student_photo_url(is_string($student['photo_path']) ? $student['photo_path'] : null); ?>
+        <?php $studentPhoto = student_photo_url(
+            is_string($student['photo_path']) ? $student['photo_path'] : null,
+            (string) $student['gender']
+        ); ?>
         <dialog class="class-dialog student-dialog" id="student-edit-<?= (int) $student['id'] ?>">
             <div class="class-dialog-head"><div><h3>Edit Data Siswa</h3><p>Perbarui profil dan akun siswa.</p></div><button type="button" class="student-dialog-close" data-close-student-dialog>×</button></div>
             <form method="post" enctype="multipart/form-data">
@@ -2634,7 +2640,10 @@ render_header($title, $tab, $user);
         </div>
         <div class="table-wrap"><table class="subject-data-table student-data-table" id="alumni-data">
             <thead><tr><th>No</th><th>Foto</th><th>NIS</th><th>NISN</th><th>Nama</th><th>L/P</th><th>TTL</th><th>Kelas Akhir</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>
-            <?php foreach ($alumniRows as $index => $alumni): ?><?php $alumniPhoto = student_photo_url(is_string($alumni['photo_path']) ? $alumni['photo_path'] : null); ?>
+            <?php foreach ($alumniRows as $index => $alumni): ?><?php $alumniPhoto = student_photo_url(
+                is_string($alumni['photo_path']) ? $alumni['photo_path'] : null,
+                (string) $alumni['gender']
+            ); ?>
                 <tr data-table-row><td data-row-number><?= $index + 1 ?></td><td><?php if ($alumniPhoto !== null): ?><img class="student-table-photo" src="<?= e($alumniPhoto) ?>" alt="Foto <?= e($alumni['full_name']) ?>"><?php else: ?><span class="student-photo-placeholder"></span><?php endif; ?></td><td><?= e($alumni['nis']) ?></td><td><?= e($alumni['nisn'] ?? '-') ?></td><td class="name-cell"><?= e($alumni['full_name']) ?></td><td><?= e($alumni['gender']) ?></td><td><?= e(teacher_birth_label((string) $alumni['birth_place'], $alumni['birth_date'] !== null ? (string) $alumni['birth_date'] : null)) ?></td><td><?= e($alumni['class_name']) ?></td><td><span class="badge green">Lulus · <?= e($alumni['graduation_year']) ?></span></td><td><a class="student-edit-button" href="index.php?tab=student-history&amp;q=<?= rawurlencode((string) $alumni['nis']) ?>">Riwayat</a></td></tr>
             <?php endforeach; ?>
             <tr class="subject-empty-row" data-table-empty hidden><td colspan="10">Tidak ada alumni yang sesuai.</td></tr>
@@ -2719,7 +2728,10 @@ render_header($title, $tab, $user);
                 </tr></thead>
                 <tbody>
                 <?php foreach ($teacherRows as $index => $teacher): ?>
-                    <?php $photoUrl = teacher_photo_url(is_string($teacher['photo_path']) ? $teacher['photo_path'] : null); ?>
+                    <?php $photoUrl = teacher_photo_url(
+                        is_string($teacher['photo_path']) ? $teacher['photo_path'] : null,
+                        (string) $teacher['gender']
+                    ); ?>
                     <tr data-teacher-row>
                         <td data-row-number><?= $index + 1 ?></td>
                         <td data-export-value="Foto">
@@ -2771,7 +2783,10 @@ render_header($title, $tab, $user);
         </div>
 
         <?php foreach ($teacherRows as $teacher): ?>
-            <?php $photoUrl = teacher_photo_url(is_string($teacher['photo_path']) ? $teacher['photo_path'] : null); ?>
+            <?php $photoUrl = teacher_photo_url(
+                is_string($teacher['photo_path']) ? $teacher['photo_path'] : null,
+                (string) $teacher['gender']
+            ); ?>
             <dialog class="class-dialog teacher-dialog" id="teacher-edit-<?= (int) $teacher['id'] ?>">
                 <div class="class-dialog-head">
                     <div><h3>Edit Data Guru</h3></div>

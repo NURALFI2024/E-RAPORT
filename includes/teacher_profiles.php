@@ -73,13 +73,15 @@ function delete_teacher_photo(?string $photoPath): void
     }
 }
 
-function teacher_photo_url(?string $photoPath): ?string
+function teacher_photo_url(?string $photoPath, string $gender = 'L'): string
 {
-    if ($photoPath === null || !preg_match('~^teacher-photos/[a-f0-9]{32}\.(jpg|png|webp)$~D', $photoPath)) {
-        return null;
+    if ($photoPath !== null && preg_match('~^teacher-photos/[a-f0-9]{32}\.(jpg|png|webp)$~D', $photoPath)) {
+        return '../assets/' . $photoPath;
     }
 
-    return '../assets/' . $photoPath;
+    $defaultPhoto = strtoupper(trim($gender)) === 'P' ? 'GURU PR.jpeg' : 'GURU LK.jpeg';
+
+    return '../assets/teacher-photos/' . rawurlencode($defaultPhoto);
 }
 
 function teacher_birth_label(string $place, ?string $date): string

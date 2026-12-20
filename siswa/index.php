@@ -33,7 +33,15 @@ $statement->execute(['student' => $student['id']]);
 $reports = $statement->fetchAll();
 $period = (string) ($_GET['period'] ?? ($reports[0]['academic_period'] ?? ''));
 $report = null;
-foreach ($reports as $availableReport) {
+$__whileItems_0 = (
+$reports
+);
+$__whileKeys_0 = array_keys($__whileItems_0);
+$__whileIndex_0 = 0;
+while ($__whileIndex_0 < count($__whileKeys_0)) {
+    $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+    $availableReport = $__whileItems_0[$__whileKey_0];
+    ++$__whileIndex_0;
     if ($availableReport['academic_period'] === $period) {
         $report = $availableReport;
         break;
@@ -87,7 +95,15 @@ render_header('Rapor saya', 'dashboard', $user);
     <?php if ($reports): ?>
         <section class="panel"><div class="panel-head"><div><h3>Rapor digital</h3><p>Pilih periode untuk melihat hasil belajar Anda.</p></div></div>
             <div class="table-wrap"><table><thead><tr><th>PERIODE</th><th>TANGGAL TERBIT</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>
-            <?php foreach ($reports as $availableReport): ?><tr><td class="name-cell"><?= e($availableReport['academic_period']) ?></td><td><?= e(date('d M Y', strtotime($availableReport['generated_at']))) ?></td><td><span class="badge green">Terbit</span></td><td><a class="button secondary" href="index.php?period=<?= rawurlencode($availableReport['academic_period']) ?>">Lihat rapor</a></td></tr><?php endforeach; ?>
+            <?php $__whileItems_1 = (
+$reports
+);
+$__whileKeys_1 = array_keys($__whileItems_1);
+$__whileIndex_1 = 0;
+while ($__whileIndex_1 < count($__whileKeys_1)) :
+    $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+    $availableReport = $__whileItems_1[$__whileKey_1];
+    ++$__whileIndex_1; ?><tr><td class="name-cell"><?= e($availableReport['academic_period']) ?></td><td><?= e(date('d M Y', strtotime($availableReport['generated_at']))) ?></td><td><span class="badge green">Terbit</span></td><td><a class="button secondary" href="index.php?period=<?= rawurlencode($availableReport['academic_period']) ?>">Lihat rapor</a></td></tr><?php endwhile; ?>
             </tbody></table></div>
         </section>
     <?php else: ?>
@@ -97,7 +113,15 @@ render_header('Rapor saya', 'dashboard', $user);
     <div class="page-heading no-print">
         <div><h2>Rapor hasil belajar</h2><p>Rapor digital Anda sudah divalidasi dan diterbitkan operator.</p></div>
         <div class="toolbar" style="margin:0">
-            <?php if (count($reports) > 1): ?><label>Periode<select onchange="location.href='index.php?period='+encodeURIComponent(this.value)"><?php foreach ($reports as $availableReport): ?><option value="<?= e($availableReport['academic_period']) ?>" <?= $availableReport['academic_period'] === $period ? 'selected' : '' ?>><?= e($availableReport['academic_period']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+            <?php if (count($reports) > 1): ?><label>Periode<select onchange="location.href='index.php?period='+encodeURIComponent(this.value)"><?php $__whileItems_2 = (
+$reports
+);
+$__whileKeys_2 = array_keys($__whileItems_2);
+$__whileIndex_2 = 0;
+while ($__whileIndex_2 < count($__whileKeys_2)) :
+    $__whileKey_2 = $__whileKeys_2[$__whileIndex_2];
+    $availableReport = $__whileItems_2[$__whileKey_2];
+    ++$__whileIndex_2; ?><option value="<?= e($availableReport['academic_period']) ?>" <?= $availableReport['academic_period'] === $period ? 'selected' : '' ?>><?= e($availableReport['academic_period']) ?></option><?php endwhile; ?></select></label><?php endif; ?>
             <button type="button" class="button primary" onclick="window.print()">Cetak / Simpan PDF</button>
         </div>
     </div>

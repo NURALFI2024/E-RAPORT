@@ -13,7 +13,15 @@ function normalize_curriculum_selection(mixed $value): ?array
     }
 
     $curriculums = [];
-    foreach ($value as $curriculum) {
+    $__whileItems_0 = (
+$value
+    );
+    $__whileKeys_0 = array_keys($__whileItems_0);
+    $__whileIndex_0 = 0;
+    while ($__whileIndex_0 < count($__whileKeys_0)) {
+        $__whileKey_0 = $__whileKeys_0[$__whileIndex_0];
+        $curriculum = $__whileItems_0[$__whileKey_0];
+        ++$__whileIndex_0;
         if (!is_string($curriculum) || !in_array($curriculum, curriculum_options(), true)) {
             return null;
         }
@@ -68,7 +76,15 @@ function replace_subject_curricula(PDO $pdo, int $subjectId, array $curriculums)
     $statement = $pdo->prepare(
         'INSERT INTO subject_curricula (subject_id, curriculum) VALUES (:subject_id, :curriculum)'
     );
-    foreach ($curriculums as $curriculum) {
+    $__whileItems_1 = (
+$curriculums
+    );
+    $__whileKeys_1 = array_keys($__whileItems_1);
+    $__whileIndex_1 = 0;
+    while ($__whileIndex_1 < count($__whileKeys_1)) {
+        $__whileKey_1 = $__whileKeys_1[$__whileIndex_1];
+        $curriculum = $__whileItems_1[$__whileKey_1];
+        ++$__whileIndex_1;
         $statement->execute(['subject_id' => $subjectId, 'curriculum' => $curriculum]);
     }
 }

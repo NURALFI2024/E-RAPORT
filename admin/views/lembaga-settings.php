@@ -48,7 +48,7 @@ while ($__whileIndex_1 < count($__whileKeys_1)) :
             <p>Belum ada periode akademik. Buat periode terlebih dahulu pada halaman <a href="index.php?tab=reports">Rapor</a>.</p>
         <?php endif; ?>
     </section>
-    <section class="panel"><div class="panel-head"><div><h3>Kurikulum dan integrasi</h3><p>Pengaturan tersimpan di database; rahasia integrasi tidak disimpan di aplikasi.</p></div></div>
+    <section class="panel"><div class="panel-head"><div><h3>Kurikulum</h3></div></div>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_app_settings"><input type="hidden" name="return_tab" value="lembaga-settings">
             <div class="form-grid">
@@ -66,7 +66,6 @@ while ($__whileIndex_2 < count($__whileKeys_2)) :
                             <option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option>
                         <?php endwhile; ?>
                     </select>
-                    <small class="muted">Perubahan akan diterapkan ke semua kelas dan menyinkronkan mapelnya.</small>
                 </label>
             </div>
             <div class="form-actions"><button class="button primary">Simpan pengaturan</button></div>

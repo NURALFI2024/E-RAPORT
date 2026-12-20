@@ -1683,47 +1683,6 @@ function handle_admin_post(PDO $pdo, array $user, string $tab, array $validTabs,
             flash('Nilai KKM berhasil disimpan untuk kelas dan periode yang dipilih.');
             break;
 
-        case 'save_level_kkm':
-            $gradeLevel = (int) ($_POST['grade_level'] ?? 0);
-            $period = trim((string) ($_POST['academic_period'] ?? ''));
-            $kkmValues = $_POST['kkm'] ?? [];
-            $predicateValues = $_POST['predicate'] ?? [];
-            $rawKkmValue = is_array($kkmValues) ? ($kkmValues[$gradeLevel] ?? null) : null;
-            $predicateValue = is_array($predicateValues) ? ($predicateValues[$gradeLevel] ?? null) : null;
-            $rawKkm = is_scalar($rawKkmValue) ? trim((string) $rawKkmValue) : '';
-            $predicate = is_scalar($predicateValue) ? trim((string) $predicateValue) : '';
-            if (!in_array($gradeLevel, [7, 8, 9], true)
-                || !in_array($period, academic_periods(), true)
-                || $rawKkm === '' || !is_numeric($rawKkm) || (float) $rawKkm < 0 || (float) $rawKkm > 100
-                || mb_strlen($predicate) > 30) {
-                flash('Tingkat, periode, KKM, atau predikat tidak valid.', 'error');
-                break;
-            }
-            $statement = $pdo->prepare(
-                'SELECT id FROM classes WHERE grade_level = :grade_level AND curriculum = :curriculum LIMIT 1'
-            );
-            $statement->execute([
-                'grade_level' => $gradeLevel,
-                'curriculum' => $activeCurriculum,
-            ]);
-            if (!$statement->fetchColumn()) {
-                flash('KKM tingkat hanya tersedia untuk tingkat yang menggunakan ' . $activeCurriculum . '.', 'error');
-                break;
-            }
-            $statement = $pdo->prepare(
-                'INSERT INTO report_level_kkm (grade_level, academic_period, kkm, predicate)
-                 VALUES (:grade_level, :period, :kkm, :predicate)
-                 ON DUPLICATE KEY UPDATE kkm = VALUES(kkm), predicate = VALUES(predicate)'
-            );
-            $statement->execute([
-                'grade_level' => $gradeLevel,
-                'period' => $period,
-                'kkm' => (float) $rawKkm,
-                'predicate' => $predicate,
-            ]);
-            flash('KKM tingkat berhasil disimpan.');
-            break;
-
         case 'save_report_print_settings':
             $settings = [
                 'report_print_heading' => trim((string) ($_POST['report_print_heading'] ?? '')),

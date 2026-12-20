@@ -34,17 +34,13 @@
                         (COALESCE(g.task_score, 0) + COALESCE(g.midterm_score, 0) + COALESCE(g.final_exam_score, 0)) /
                         NULLIF((g.task_score IS NOT NULL) + (g.midterm_score IS NOT NULL) + (g.final_exam_score IS NOT NULL), 0)
                     ), 1) AS average_score,
-                    COALESCE(AVG(k.kkm), MAX(level_kkm.kkm)) AS kkm
+                    AVG(k.kkm) AS kkm
              FROM students s
-             JOIN classes c ON c.id = s.class_id
              JOIN teaching_assignments a ON a.class_id = s.class_id
              JOIN subjects sub ON sub.id = a.subject_id
              JOIN grades g ON g.assignment_id = a.id AND g.student_id = s.id
              LEFT JOIN class_subject_kkm k
                ON k.class_id = s.class_id AND k.subject_id = sub.id AND k.academic_period = :kkm_period
-             LEFT JOIN report_level_kkm level_kkm
-               ON level_kkm.grade_level = c.grade_level AND level_kkm.academic_period = :level_period
-                  AND c.curriculum = :curriculum
              WHERE s.class_id = :class_id AND s.status = \'active\'
                AND g.academic_period = :grade_period AND g.status IN (\'validated\', \'locked\')
              GROUP BY s.id, sub.id
@@ -52,8 +48,6 @@
         );
         $statement->execute([
             'kkm_period' => $period,
-            'level_period' => $period,
-            'curriculum' => $activeCurriculum,
             'class_id' => $classId,
             'grade_period' => $period,
         ]);

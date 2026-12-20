@@ -74,7 +74,7 @@ $__whileKeys_2 = array_keys($__whileItems_2);
 $__whileIndex_2 = -1;
 while (++$__whileIndex_2 < count($__whileKeys_2)):
     $class = $__whileItems_2[$__whileKeys_2[$__whileIndex_2]]; ?>
-                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : ($class['curriculum'] === 'Kurikulum 2013' ? 'K13' : $class['curriculum']); ?>
+                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : $class['curriculum']; ?>
                         <tr data-table-row>
                             <td data-row-number></td>
                             <td class="name-cell"><?= e($class['class_name']) ?></td>

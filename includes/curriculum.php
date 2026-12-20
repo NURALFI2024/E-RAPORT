@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function curriculum_options(): array
 {
-    return ['Kurikulum Merdeka', 'Kurikulum 2013'];
+    return ['Kurikulum Merdeka'];
 }
 
 function normalize_curriculum_selection(mixed $value): ?array

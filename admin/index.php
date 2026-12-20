@@ -1156,17 +1156,8 @@ $graduateRows
 
         case 'update_app_settings':
             $activeCurriculum = trim((string) ($_POST['active_curriculum'] ?? ''));
-            $recaptchaPreference = (string) ($_POST['recaptcha_enabled'] ?? '0');
-            if (!in_array($activeCurriculum, curriculum_options(), true)
-                || !in_array($recaptchaPreference, ['0', '1'], true)) {
+            if (!in_array($activeCurriculum, curriculum_options(), true)) {
                 flash('Pengaturan aplikasi tidak valid.', 'error');
-                break;
-            }
-            if ($recaptchaPreference === '1'
-                && ((getenv('RDM_RECAPTCHA_SITE_KEY') ?: '') === ''
-                    || (getenv('RDM_RECAPTCHA_SECRET_KEY') ?: '') === ''
-                    || !function_exists('curl_init'))) {
-                flash('reCAPTCHA belum dapat diaktifkan. Atur kedua kunci pada environment server dan pastikan ekstensi PHP cURL tersedia.', 'error');
                 break;
             }
             $pdo->beginTransaction();
@@ -1175,7 +1166,6 @@ $graduateRows
             sync_all_class_subjects($pdo);
             save_app_setting('active_curriculum', $activeCurriculum);
             save_app_setting('assessment_system', $activeCurriculum);
-            save_app_setting('recaptcha_enabled', $recaptchaPreference);
             $pdo->commit();
             flash('Pengaturan lembaga berhasil disimpan.');
             break;
@@ -1900,47 +1890,6 @@ $validValues
             flash('Nilai KKM berhasil disimpan untuk kelas dan periode yang dipilih.');
             break;
 
-        case 'save_level_kkm':
-            $gradeLevel = (int) ($_POST['grade_level'] ?? 0);
-            $period = trim((string) ($_POST['academic_period'] ?? ''));
-            $kkmValues = $_POST['kkm'] ?? [];
-            $predicateValues = $_POST['predicate'] ?? [];
-            $rawKkmValue = is_array($kkmValues) ? ($kkmValues[$gradeLevel] ?? null) : null;
-            $predicateValue = is_array($predicateValues) ? ($predicateValues[$gradeLevel] ?? null) : null;
-            $rawKkm = is_scalar($rawKkmValue) ? trim((string) $rawKkmValue) : '';
-            $predicate = is_scalar($predicateValue) ? trim((string) $predicateValue) : '';
-            if (!in_array($gradeLevel, [7, 8, 9], true)
-                || !in_array($period, academic_periods(), true)
-                || $rawKkm === '' || !is_numeric($rawKkm) || (float) $rawKkm < 0 || (float) $rawKkm > 100
-                || mb_strlen($predicate) > 30) {
-                flash('Tingkat, periode, KKM, atau predikat tidak valid.', 'error');
-                break;
-            }
-            $statement = $pdo->prepare(
-                'SELECT id FROM classes WHERE grade_level = :grade_level AND curriculum = :curriculum LIMIT 1'
-            );
-            $statement->execute([
-                'grade_level' => $gradeLevel,
-                'curriculum' => 'Kurikulum 2013',
-            ]);
-            if (!$statement->fetchColumn()) {
-                flash('KKM tingkat hanya tersedia untuk kelas dengan Kurikulum 2013.', 'error');
-                break;
-            }
-            $statement = $pdo->prepare(
-                'INSERT INTO report_level_kkm (grade_level, academic_period, kkm, predicate)
-                 VALUES (:grade_level, :period, :kkm, :predicate)
-                 ON DUPLICATE KEY UPDATE kkm = VALUES(kkm), predicate = VALUES(predicate)'
-            );
-            $statement->execute([
-                'grade_level' => $gradeLevel,
-                'period' => $period,
-                'kkm' => (float) $rawKkm,
-                'predicate' => $predicate,
-            ]);
-            flash('KKM tingkat berhasil disimpan.');
-            break;
-
         case 'save_report_print_settings':
             $settings = [
                 'report_print_heading' => trim((string) ($_POST['report_print_heading'] ?? '')),
@@ -2163,10 +2112,6 @@ if ($editClassId > 0) {
     $statement->execute(['id' => $editClassId]);
     $classToEdit = $statement->fetch() ?: null;
 }
-$recaptchaKeysConfigured = (getenv('RDM_RECAPTCHA_SITE_KEY') ?: '') !== ''
-    && (getenv('RDM_RECAPTCHA_SECRET_KEY') ?: '') !== ''
-    && function_exists('curl_init');
-$recaptchaEnabled = app_setting('recaptcha_enabled', '0') === '1' && $recaptchaKeysConfigured;
 $activities = $pdo->query('SELECT id, activity_code, activity_name FROM extracurriculars ORDER BY activity_name')->fetchAll();
 $schoolProfileStatement = $pdo->query('SELECT * FROM school_profile WHERE id = 1');
 $schoolProfile = $schoolProfileStatement->fetch() ?: [
@@ -4046,10 +3991,9 @@ while ($__whileIndex_66 < count($__whileKeys_66)) :
             <p>Belum ada periode akademik. Buat periode terlebih dahulu pada halaman <a href="index.php?tab=reports">Rapor</a>.</p>
         <?php endif; ?>
     </section>
-    <section class="panel"><div class="panel-head"><div><h3>Kurikulum dan integrasi</h3><p>Pengaturan tersimpan di database; rahasia integrasi tidak disimpan di aplikasi.</p></div></div>
+    <section class="panel"><div class="panel-head"><div><h3>Kurikulum</h3></div></div>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_app_settings"><input type="hidden" name="return_tab" value="lembaga-settings">
-            <?php if (!$recaptchaKeysConfigured): ?><input type="hidden" name="recaptcha_enabled" value="0"><?php endif; ?>
             <div class="form-grid">
                 <label>Kurikulum aktif
                     <select name="active_curriculum" required>
@@ -4065,19 +4009,10 @@ while ($__whileIndex_67 < count($__whileKeys_67)) :
                             <option value="<?= e($curriculumOption) ?>" <?= $activeCurriculum === $curriculumOption ? 'selected' : '' ?>><?= e($curriculumOption) ?></option>
                         <?php endwhile; ?>
                     </select>
-                    <small class="muted">Perubahan akan diterapkan ke semua kelas dan menyinkronkan mapelnya.</small>
                 </label>
-                <?php if ($recaptchaKeysConfigured): ?>
-                    <label>Google reCAPTCHA<select name="recaptcha_enabled"><option value="0" <?= $recaptchaEnabled ? '' : 'selected' ?>>Nonaktif</option><option value="1" <?= $recaptchaEnabled ? 'selected' : '' ?>>Aktif</option></select></label>
-                <?php else: ?>
-                    <label>Google reCAPTCHA<input value="Belum dikonfigurasi" disabled></label>
-                <?php endif; ?>
             </div>
-            <p class="muted">Untuk mengaktifkan reCAPTCHA, atur <code>RDM_RECAPTCHA_SITE_KEY</code> dan <code>RDM_RECAPTCHA_SECRET_KEY</code> sebagai environment server serta aktifkan ekstensi PHP cURL. Secret key tidak dimasukkan melalui halaman ini.</p>
             <div class="form-actions"><button class="button primary">Simpan pengaturan</button></div>
         </form>
-        <hr>
-        <div class="panel-head"><div><h3>Aplikasi Mobile</h3><p><label><input type="checkbox" disabled> Aktifkan akses mobile</label></p><small class="muted">Belum aktif: repositori ini belum memiliki aplikasi Android/iOS atau spesifikasi API mobile, jadi toggle saja tidak akan mengaktifkan integrasi.</small></div></div>
     </section>
 <?php elseif ($tab === 'subjects'): ?>
     <div class="page-heading"><div><h2>Mata Pelajaran</h2><p>Data mapel, induk, kelompok, jurusan, JJM, dan urutan tersimpan pada database.</p></div><button class="button primary" id="open-subject-dialog" type="button">Tambah mapel</button></div>
@@ -4436,7 +4371,7 @@ while ($__whileIndex_74 < count($__whileKeys_74)) :
     $__whileKey_74 = $__whileKeys_74[$__whileIndex_74];
     $class = $__whileItems_74[$__whileKey_74];
     ++$__whileIndex_74; ?>
-                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : ($class['curriculum'] === 'Kurikulum 2013' ? 'K13' : $class['curriculum']); ?>
+                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : $class['curriculum']; ?>
                         <tr data-class-row data-grade-level="<?= (int) $class['grade_level'] ?>">
                             <td data-row-number></td>
                             <td class="name-cell"><?= e($class['class_name']) ?></td>
@@ -4787,7 +4722,7 @@ while ($__whileIndex_84 < count($__whileKeys_84)) :
     $__whileKey_84 = $__whileKeys_84[$__whileIndex_84];
     $class = $__whileItems_84[$__whileKey_84];
     ++$__whileIndex_84; ?>
-                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : ($class['curriculum'] === 'Kurikulum 2013' ? 'K13' : $class['curriculum']); ?>
+                        <?php $curriculumLabel = $class['curriculum'] === 'Kurikulum Merdeka' ? 'Kurmer' : $class['curriculum']; ?>
                         <tr data-table-row>
                             <td data-row-number></td>
                             <td class="name-cell"><?= e($class['class_name']) ?></td>
@@ -5172,17 +5107,6 @@ while ($__whileIndex_99 < count($__whileKeys_99)) :
     <?php
     $classId = (int) ($_GET['class_id'] ?? ($classes[0]['id'] ?? 0));
     $period = (string) ($_GET['period'] ?? $activePeriod);
-    $levelKkmStatement = $pdo->prepare(
-        'SELECT levels.grade_level, k.kkm, k.predicate
-         FROM (
-             SELECT DISTINCT grade_level FROM classes WHERE curriculum = :curriculum
-         ) AS levels
-         LEFT JOIN report_level_kkm k
-           ON k.grade_level = levels.grade_level AND k.academic_period = :period
-         ORDER BY levels.grade_level'
-    );
-    $levelKkmStatement->execute(['curriculum' => 'Kurikulum 2013', 'period' => $period]);
-    $levelKkmRows = $levelKkmStatement->fetchAll();
     $kkmRows = [];
     if ($classId > 0 && $period !== '') {
         $statement = $pdo->prepare(
@@ -5198,36 +5122,7 @@ while ($__whileIndex_99 < count($__whileKeys_99)) :
         $kkmRows = $statement->fetchAll();
     }
     ?>
-    <div class="page-heading"><div><h2>Data KKM Tingkat</h2><p>Atur nilai ketuntasan dan predikat tiap tingkat untuk Kurikulum 2013.</p></div></div>
-    <section class="panel">
-        <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Periode<select name="period"><?php $__whileItems_100 = (
-$periods
-);
-$__whileKeys_100 = array_keys($__whileItems_100);
-$__whileIndex_100 = 0;
-while ($__whileIndex_100 < count($__whileKeys_100)) :
-    $__whileKey_100 = $__whileKeys_100[$__whileIndex_100];
-    $periodOption = $__whileItems_100[$__whileKey_100];
-    ++$__whileIndex_100; ?><option value="<?= e($periodOption) ?>" <?= $periodOption === $period ? 'selected' : '' ?>><?= e($periodOption) ?></option><?php endwhile; ?></select></label><button class="button outline">Tampilkan</button></form>
-        <?php if ($levelKkmRows === []): ?><div class="notice">Belum ada tingkat dengan rombongan belajar Kurikulum 2013.</div><?php else: ?>
-        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_level_kkm"><input type="hidden" name="return_tab" value="report-kkm"><input type="hidden" name="academic_period" value="<?= e($period) ?>">
-            <div class="table-wrap"><table><thead><tr><th>NOMOR</th><th>TINGKATAN</th><th>KKM</th><th>PREDIKAT</th><th>AKSI</th></tr></thead><tbody>
-            <?php $__whileItems_101 = (
-$levelKkmRows
-);
-$__whileKeys_101 = array_keys($__whileItems_101);
-$__whileIndex_101 = 0;
-while ($__whileIndex_101 < count($__whileKeys_101)) :
-    $__whileKey_101 = $__whileKeys_101[$__whileIndex_101];
-    $index = $__whileKey_101;
-    $row = $__whileItems_101[$index];
-    ++$__whileIndex_101; $gradeLevel = (int) $row['grade_level']; ?><tr><td><?= $index + 1 ?></td><td><?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?></td><td><input type="number" min="0" max="100" step="0.01" name="kkm[<?= $gradeLevel ?>]" value="<?= e($row['kkm']) ?>" required style="width:120px"></td><td><input name="predicate[<?= $gradeLevel ?>]" maxlength="30" value="<?= e($row['predicate'] ?? '') ?>" aria-label="Predikat tingkat <?= e($gradeLabels[$gradeLevel] ?? (string) $gradeLevel) ?>" style="width:120px"></td><td><button class="button primary" name="grade_level" value="<?= $gradeLevel ?>">Simpan</button></td></tr><?php endwhile; ?>
-            </tbody></table></div>
-        </form>
-        <?php endif; ?>
-    </section>
-    <details class="report-print-advanced"><summary>Pengaturan lanjutan: KKM mata pelajaran</summary>
-    <div class="page-heading"><div><h2>KKM Mata Pelajaran</h2><p>Pengaturan lanjutan untuk batas ketuntasan per kelas dan periode.</p></div></div>
+    <div class="page-heading"><div><h2>KKM Mata Pelajaran</h2><p>Atur batas ketuntasan per kelas dan periode.</p></div></div>
     <section class="panel">
         <form method="get" class="toolbar"><input type="hidden" name="tab" value="report-kkm"><label>Kelas<select name="class_id"><?php $__whileItems_102 = (
 $classes
@@ -5262,7 +5157,6 @@ while ($__whileIndex_104 < count($__whileKeys_104)) :
             <?php if ($kkmRows !== []): ?><div class="form-actions"><button class="button primary">Simpan KKM</button></div><?php endif; ?>
         </form>
     </section>
-    </details>
 <?php elseif ($tab === 'report-settings'): ?>
     <div class="page-heading"><div><h2>Pengaturan Cetak Rapor</h2></div></div>
     <section class="panel">
@@ -5309,17 +5203,13 @@ while ($__whileIndex_104 < count($__whileKeys_104)) :
                         (COALESCE(g.task_score, 0) + COALESCE(g.midterm_score, 0) + COALESCE(g.final_exam_score, 0)) /
                         NULLIF((g.task_score IS NOT NULL) + (g.midterm_score IS NOT NULL) + (g.final_exam_score IS NOT NULL), 0)
                     ), 1) AS average_score,
-                    COALESCE(AVG(k.kkm), MAX(level_kkm.kkm)) AS kkm
+                    AVG(k.kkm) AS kkm
              FROM students s
-             JOIN classes c ON c.id = s.class_id
              JOIN teaching_assignments a ON a.class_id = s.class_id
              JOIN subjects sub ON sub.id = a.subject_id
              JOIN grades g ON g.assignment_id = a.id AND g.student_id = s.id
              LEFT JOIN class_subject_kkm k
                ON k.class_id = s.class_id AND k.subject_id = sub.id AND k.academic_period = :kkm_period
-             LEFT JOIN report_level_kkm level_kkm
-               ON level_kkm.grade_level = c.grade_level AND level_kkm.academic_period = :level_period
-                  AND c.curriculum = \'Kurikulum 2013\'
              WHERE s.class_id = :class_id AND s.status = \'active\'
                AND g.academic_period = :grade_period AND g.status IN (\'validated\', \'locked\')
              GROUP BY s.id, sub.id
@@ -5327,7 +5217,6 @@ while ($__whileIndex_104 < count($__whileKeys_104)) :
         );
         $statement->execute([
             'kkm_period' => $period,
-            'level_period' => $period,
             'class_id' => $classId,
             'grade_period' => $period,
         ]);

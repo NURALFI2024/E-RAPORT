@@ -70,10 +70,6 @@ if ($editClassId > 0) {
     $statement->execute(['id' => $editClassId]);
     $classToEdit = $statement->fetch() ?: null;
 }
-$recaptchaKeysConfigured = (getenv('RDM_RECAPTCHA_SITE_KEY') ?: '') !== ''
-    && (getenv('RDM_RECAPTCHA_SECRET_KEY') ?: '') !== ''
-    && function_exists('curl_init');
-$recaptchaEnabled = app_setting('recaptcha_enabled', '0') === '1' && $recaptchaKeysConfigured;
 $activities = $pdo->query('SELECT id, activity_code, activity_name FROM extracurriculars ORDER BY activity_name')->fetchAll();
 $schoolProfileStatement = $pdo->query('SELECT * FROM school_profile WHERE id = 1');
 $schoolProfile = $schoolProfileStatement->fetch() ?: [

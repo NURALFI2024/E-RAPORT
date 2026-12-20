@@ -35,7 +35,6 @@
     <section class="panel"><div class="panel-head"><div><h3>Kurikulum dan integrasi</h3><p>Pengaturan tersimpan di database; rahasia integrasi tidak disimpan di aplikasi.</p></div></div>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="update_app_settings"><input type="hidden" name="return_tab" value="lembaga-settings">
-            <?php if (!$recaptchaKeysConfigured): ?><input type="hidden" name="recaptcha_enabled" value="0"><?php endif; ?>
             <div class="form-grid">
                 <label>Kurikulum aktif
                     <select name="active_curriculum" required>
@@ -45,11 +44,6 @@
                     </select>
                     <small class="muted">Perubahan akan diterapkan ke semua kelas dan menyinkronkan mapelnya.</small>
                 </label>
-                <?php if ($recaptchaKeysConfigured): ?>
-                    <label>Google reCAPTCHA<select name="recaptcha_enabled"><option value="0" <?= $recaptchaEnabled ? '' : 'selected' ?>>Nonaktif</option><option value="1" <?= $recaptchaEnabled ? 'selected' : '' ?>>Aktif</option></select></label>
-                <?php else: ?>
-                    <label>Google reCAPTCHA<input value="Belum dikonfigurasi" disabled></label>
-                <?php endif; ?>
             </div>
             <div class="form-actions"><button class="button primary">Simpan pengaturan</button></div>
         </form>

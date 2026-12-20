@@ -260,6 +260,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Nilai dan kelengkapan rapor kelas berhasil divalidasi. Operator dapat menerbitkan rapor.');
         redirect('index.php?tab=homeroom&period=' . rawurlencode($period) . '&class_id=' . $classId);
     }
+
+    if ($action === 'cancel_class_validation') {
+        $classId = (int) ($_POST['class_id'] ?? 0);
+        $period = trim((string) ($_POST['academic_period'] ?? ''));
+        if (!in_array($period, $periods, true)
+            || !in_array($classId, array_map(static fn(array $class): int => (int) $class['id'], $homerooms), true)) {
+            http_response_code(403);
+            exit('Anda bukan wali kelas untuk rombongan belajar ini.');
+        }
+        $statement = $pdo->prepare(
+            'SELECT COUNT(*) FROM report_cards r JOIN students s ON s.id=r.student_id
+             WHERE s.class_id=:class_id AND r.academic_period=:period'
+        );
+        $statement->execute(['class_id' => $classId, 'period' => $period]);
+        if ((int) $statement->fetchColumn() > 0) {
+            flash('Penerbitan rapor harus dibatalkan operator sebelum validasi dapat dibatalkan.', 'error');
+            redirect('index.php?tab=homeroom&period=' . rawurlencode($period) . '&class_id=' . $classId);
+        }
+        $pdo->beginTransaction();
+        $statement = $pdo->prepare(
+            'UPDATE grades g JOIN teaching_assignments a ON a.id=g.assignment_id
+             SET g.status=\'submitted\'
+             WHERE a.class_id=:class_id AND g.academic_period=:period AND g.status=\'validated\''
+        );
+        $statement->execute(['class_id' => $classId, 'period' => $period]);
+        $changedGrades = $statement->rowCount();
+        $statement = $pdo->prepare(
+            'UPDATE report_details d JOIN students s ON s.id=d.student_id
+             SET d.is_validated=0, d.validated_by=NULL
+             WHERE s.class_id=:class_id AND d.academic_period=:period AND d.is_validated=1'
+        );
+        $statement->execute(['class_id' => $classId, 'period' => $period]);
+        $changedDetails = $statement->rowCount();
+        $pdo->commit();
+        if ($changedGrades + $changedDetails === 0) {
+            flash('Belum ada validasi wali kelas yang dapat dibatalkan.', 'error');
+        } else {
+            flash('Validasi kelas dibatalkan. Nilai dan catatan kembali ke status menunggu validasi.');
+        }
+        redirect('index.php?tab=homeroom&period=' . rawurlencode($period) . '&class_id=' . $classId);
+    }
 }
 
 $teacherMenus = [
@@ -445,6 +486,7 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
                     d.extracurricular,d.character_note,d.homeroom_note,d.is_validated,
                     COUNT(DISTINCT a.id) AS expected,
                     COUNT(DISTINCT CASE WHEN g.status IN (\'submitted\',\'validated\') AND g.academic_period=:period THEN g.id END) AS submitted,
+                    COUNT(DISTINCT CASE WHEN g.status=\'validated\' AND g.academic_period=:validated_period THEN g.id END) AS validated_count,
                     MAX(r.id) AS report_id
              FROM students s JOIN classes c ON c.id=s.class_id
              LEFT JOIN teaching_assignments a ON a.class_id=c.id
@@ -455,11 +497,21 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
              GROUP BY s.id ORDER BY s.full_name'
         );
         $statement->execute([
-            'period' => $period, 'grade_period' => $period, 'detail_period' => $period,
+            'period' => $period, 'validated_period' => $period, 'grade_period' => $period, 'detail_period' => $period,
             'report_period' => $period, 'class_id' => $classId,
             'school_year' => substr($period, 0, 9),
         ]);
         $homeroomRows = $statement->fetchAll();
+    }
+    $classHasValidation = false;
+    $classHasPublishedReports = false;
+    foreach ($homeroomRows as $row) {
+        if ($row['report_id'] !== null) {
+            $classHasPublishedReports = true;
+        }
+        if ((int) $row['validated_count'] > 0 || (int) $row['is_validated'] === 1) {
+            $classHasValidation = true;
+        }
     }
     ?>
     <div class="page-heading"><div><h2>Validasi wali kelas</h2><p>Tinjau nilai guru mapel, kehadiran, kegiatan, dan catatan perkembangan siswa.</p></div></div>
@@ -480,7 +532,9 @@ render_header($titleMap[$tab], $activeMenu, $user, $teacherMenus, $activePeriod)
             <td><?php if (!$student['report_id']): ?><button form="<?= e($formId) ?>" class="button secondary">Simpan</button><?php else: ?><span class="badge gray">Terkunci</span><?php endif; ?></td>
         </tr><?php endforeach; ?>
         </tbody></table></div>
-        <form method="post" class="form-actions"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="validate_class"><input type="hidden" name="return_tab" value="homeroom"><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button primary">Validasi seluruh kelas</button></form>
+        <?php if ($classHasPublishedReports): ?><div class="notice">Rapor sudah diterbitkan dan dikunci. Minta operator membatalkan penerbitan sebelum mengubah validasi kelas.</div><?php else: ?>
+        <form method="post" class="form-actions" <?= $classHasValidation ? 'onsubmit="return confirm(\'Batalkan validasi kelas dan kembalikan nilai ke status menunggu?\')"' : '' ?>><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="<?= $classHasValidation ? 'cancel_class_validation' : 'validate_class' ?>"><input type="hidden" name="return_tab" value="homeroom"><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="academic_period" value="<?= e($period) ?>"><button class="button <?= $classHasValidation ? 'outline' : 'primary' ?>"><?= $classHasValidation ? 'Batalkan validasi kelas' : 'Validasi seluruh kelas' ?></button></form>
+        <?php endif; ?>
         </section>
     <?php endif; ?>
 <?php endif; ?>
